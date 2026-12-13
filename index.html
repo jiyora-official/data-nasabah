@@ -6,15 +6,15 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#f3f5f1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121a16" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f5fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1222" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kolektor">
 <style>
-:root{--bg:#f3f5f1;--cd:#fff;--tx:#18271f;--mu:#5d6d63;--br:#d9e0d6;--ac:#0e6b5c;--acf:#fff;--rd:#b42318;--rdb:#fde8e6;--am:#8a5200;--amb:#fcefd0;--gn:#1f6b3a;--gnb:#dff2e4;--bl:#e8efe9}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a16;--cd:#1b2620;--tx:#e6efe9;--mu:#9baba1;--br:#2c3a32;--ac:#3fb9a3;--acf:#07231d;--rd:#ff9b8f;--rdb:#3d1c18;--am:#f2bd63;--amb:#3a2b0e;--gn:#7fd69b;--gnb:#173a24;--bl:#22302a}}
-:root[data-theme="dark"]{--bg:#121a16;--cd:#1b2620;--tx:#e6efe9;--mu:#9baba1;--br:#2c3a32;--ac:#3fb9a3;--acf:#07231d;--rd:#ff9b8f;--rdb:#3d1c18;--am:#f2bd63;--amb:#3a2b0e;--gn:#7fd69b;--gnb:#173a24;--bl:#22302a}
+:root{--bg:#f2f5fb;--cd:#ffffff;--tx:#0e1a38;--mu:#56637f;--br:#d8dfec;--ac:#0a2a68;--acf:#ffffff;--or:#e86a00;--rd:#b42318;--rdb:#fde8e6;--am:#8a5200;--amb:#fcefd0;--gn:#1f6b3a;--gnb:#dff2e4;--bl:#e7edf9}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1222;--cd:#131d33;--tx:#e8edf8;--mu:#9aa8c6;--br:#26334f;--ac:#ff8a1f;--acf:#1c0f00;--or:#ff8a1f;--rd:#ff9b8f;--rdb:#3d1c18;--am:#f2bd63;--amb:#3a2b0e;--gn:#7fd69b;--gnb:#173a24;--bl:#1a2742}}
+:root[data-theme="dark"]{--bg:#0b1222;--cd:#131d33;--tx:#e8edf8;--mu:#9aa8c6;--br:#26334f;--ac:#ff8a1f;--acf:#1c0f00;--or:#ff8a1f;--rd:#ff9b8f;--rdb:#3d1c18;--am:#f2bd63;--amb:#3a2b0e;--gn:#7fd69b;--gnb:#173a24;--bl:#1a2742}
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
@@ -23,7 +23,7 @@ header{padding:14px 16px 6px}header h1{margin:0;font-size:20px}header small{colo
 main{padding:0 12px;max-width:640px;margin:0 auto}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--cd);border-top:1px solid var(--br);padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
 nav button{flex:1;border:0;background:none;color:var(--mu);padding:12px 4px;font:600 14px system-ui,sans-serif}
-nav button.on{color:var(--ac);box-shadow:inset 0 3px var(--ac)}
+nav button.on{color:var(--ac);box-shadow:inset 0 3px var(--or)}
 button,.btn{font:600 13px system-ui,sans-serif;border:1px solid var(--br);background:var(--cd);color:var(--tx);border-radius:8px;padding:8px 11px;text-decoration:none;display:inline-block;cursor:pointer}
 button.p{background:var(--ac);color:var(--acf);border-color:var(--ac)}
 button.d{color:var(--rd)}
@@ -61,7 +61,7 @@ details{background:var(--cd);border:1px solid var(--br);border-radius:10px;paddi
 .li small{display:block;color:var(--mu)}
 input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--ac)}
 </style></head><body>
-<header><button onclick="logout()" style="float:right">Keluar</button><button id="ins" onclick="pasang()" style="display:none;float:right;margin-right:6px">Pasang</button><h1 style="display:flex;align-items:center;gap:8px"><img src="icon-192.png" alt="" width="32" height="32" style="border-radius:8px">Kolektor App</h1><small id="dt"></small></header>
+<header><button onclick="logout()" style="float:right">Keluar</button><button id="ins" class="p" onclick="pasang()" style="display:none;float:right;margin-right:6px">Pasang</button><h1 style="display:flex;align-items:center;gap:8px"><img src="icon-192.png" alt="" width="32" height="32" style="border-radius:8px">Kolektor App</h1><small id="dt"></small></header>
 <main id="app"></main>
 <nav><button data-t="jdw" onclick="go('jdw')">Jadwal</button><button data-t="rute" onclick="go('rute')">Rute</button><button data-t="h7" onclick="go('h7')">H-7 Urgen</button><button data-t="nsb" onclick="go('nsb')">Nasabah</button></nav>
 <div id="modal"></div><div id="toast"></div>
