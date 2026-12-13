@@ -1,6 +1,6 @@
 // Service worker Kolektor App. Naikkan nomor V setiap kali daftar SHELL berubah.
-const V = 'kolektor-v1';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/logo.png', 'icons/favicon-32.png'];
+const V = 'kolektor-v2';
+const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'logo.png', 'favicon-32.png'];
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
 
 self.addEventListener('install', e => {
