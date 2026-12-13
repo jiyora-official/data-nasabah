@@ -1,0 +1,72 @@
+/* Tema Kolektor App: biru + kuning seperti gambar tutorial.
+   Hanya CSS. Tidak mengubah logika, data, atau fungsi aplikasi. */
+
+:root{--bg:#eef3fb;--cd:#fff;--tx:#0b1b3f;--mu:#5a6888;--br:#e0e7f4;--ac:#0b57d0;--acf:#fff;--or:#ffc400;--bl:#e8f0fe;--hd1:#1769e8;--hd2:#0a3fa8;--sh:0 4px 14px rgba(11,60,160,.09)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1222;--cd:#131d33;--tx:#e8edf8;--mu:#9aa8c6;--br:#26334f;--ac:#4d94ff;--acf:#fff;--or:#ffc400;--bl:#1a2742;--hd1:#17419a;--hd2:#0d2a6b;--sh:0 4px 14px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{--bg:#0b1222;--cd:#131d33;--tx:#e8edf8;--mu:#9aa8c6;--br:#26334f;--ac:#4d94ff;--acf:#fff;--or:#ffc400;--bl:#1a2742;--hd1:#17419a;--hd2:#0d2a6b;--sh:0 4px 14px rgba(0,0,0,.35)}
+
+main{padding:0 14px}
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+
+/* Header biru */
+header{position:relative;overflow:hidden;margin-top:calc(-1*env(safe-area-inset-top,0px));margin-bottom:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 22px;background:linear-gradient(150deg,var(--hd1),var(--hd2));color:#fff;border-radius:0 0 26px 26px}
+header::after{content:"";position:absolute;right:-46px;bottom:-70px;width:150px;height:150px;border-radius:50%;background:var(--or);opacity:.92}
+header>*{position:relative;z-index:1}
+header h1{color:#fff;font-size:22px;font-weight:800;letter-spacing:-.3px}
+header h1 img{width:38px;height:38px;padding:3px;background:#fff;border-radius:11px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+header small{display:block;margin-top:4px;color:rgba(255,255,255,.82)}
+header button{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:6px 13px;box-shadow:none}
+header button.p{background:var(--or);color:#0b1b3f;border-color:var(--or)}
+
+/* Menu bawah dengan ikon */
+nav{border-top:0;border-radius:20px 20px 0 0;box-shadow:0 -4px 18px rgba(11,60,160,.14);padding-top:4px}
+nav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 2px 10px;font-size:12px;font-weight:700}
+nav button::before{font-size:21px;line-height:1.2;filter:grayscale(1);opacity:.55}
+nav button.on{box-shadow:none;color:var(--ac)}
+nav button.on::before{filter:none;opacity:1}
+nav button.on::after{content:"";position:absolute;top:0;width:30px;height:4px;border-radius:0 0 4px 4px;background:var(--or)}
+nav button[data-t=jdw]::before{content:"📅"}
+nav button[data-t=rute]::before{content:"📍"}
+nav button[data-t=h7]::before{content:"⏰"}
+nav button[data-t=nsb]::before{content:"👥"}
+.bar{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+
+/* Tombol */
+button,.btn{border-radius:10px;color:var(--ac);background:var(--cd);box-shadow:0 1px 2px rgba(11,60,160,.06)}
+button.p{background:linear-gradient(180deg,#1a6df0,#0b4fc4);color:#fff;border-color:transparent;box-shadow:0 3px 8px rgba(11,87,208,.32)}
+.row button{border-radius:12px}
+.bar button{border-radius:14px}
+
+/* Kartu */
+.c,.st,.li,details,.ban{border-radius:16px;border-color:var(--br);box-shadow:var(--sh)}
+.c{padding:12px 14px}
+.nm b{font-size:16px}
+.no{width:30px;height:30px;background:linear-gradient(150deg,#1a6df0,#0a3fa8);color:#fff;box-shadow:0 2px 6px rgba(11,87,208,.35)}
+.st{border-top-width:5px}
+.cnt{background:var(--or);color:#0b1b3f;font-weight:700}
+.gh{border-radius:12px;border-left:5px solid var(--or);color:var(--tx)}
+details summary{color:var(--ac)}
+h2{font-size:17px;font-weight:800}
+main>h2::before{content:"";display:inline-block;width:5px;height:16px;margin-right:8px;border-radius:3px;background:var(--or);vertical-align:-2px}
+
+/* Banner info dengan ikon kalender */
+.ban{position:relative;min-height:62px;padding:12px 14px 12px 62px;background:var(--cd);border:1px solid var(--br);border-left:5px solid var(--or)}
+.ban::before{content:"";position:absolute;left:12px;top:50%;width:38px;height:38px;transform:translateY(-50%);border-radius:11px;background:var(--bl) url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b57d0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='5' width='18' height='16' rx='3'/><path d='M8 3v4M16 3v4M3 10h18'/></svg>") center/22px no-repeat}
+
+/* Chip filter dan tanggal */
+.chips button{background:var(--cd);color:var(--ac);border:1.5px solid var(--br)}
+.chips button.on{background:var(--ac);color:var(--acf);border-color:var(--ac);box-shadow:0 3px 8px rgba(11,87,208,.3)}
+
+/* Form dan login */
+input,textarea,select{padding:11px 12px;border:1.5px solid var(--br);border-radius:12px}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px rgba(11,87,208,.18)}
+input[type=checkbox]{padding:0;box-shadow:none}
+#em,#pw{padding-left:44px;background-repeat:no-repeat;background-position:14px center;background-size:19px}
+#em{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b57d0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 4-6 8-6s8 2 8 6'/></svg>")}
+#pw{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b57d0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='5' y='11' width='14' height='10' rx='2'/><path d='M8 11V8a4 4 0 0 1 8 0v3'/></svg>")}
+
+/* Lembar dialog */
+.ov{background:#0a1a3c99}
+.sh{border-radius:24px 24px 0 0}
+.sh h3{font-size:18px;font-weight:800}
+#toast{background:var(--hd2);color:#fff}
