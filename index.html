@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kolektor App</title>
 <meta name="claude:search" content="Kolektor App, aplikasi web yang bisa dipasang di layar utama ponsel. Aplikasi penagihan lapangan untuk petugas koperasi atau kredit mikro. Nasabah dikelompokkan per kecamatan dan dukuh agar rute kunjungan satu arah, dipisah menurut besar tunggakan (sering, wajar, lancar). Tab H-7 memilih nasabah urgen dan yang sudah janji bayar seminggu sebelum jatuh tempo atau akhir bulan. Setiap kolektor mendaftar sendiri dan datanya pribadi, tidak terlihat kolektor lain.">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f3f5f1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121a16" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
@@ -61,7 +61,7 @@ details{background:var(--cd);border:1px solid var(--br);border-radius:10px;paddi
 .li small{display:block;color:var(--mu)}
 input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--ac)}
 </style></head><body>
-<header><button onclick="logout()" style="float:right">Keluar</button><button id="ins" onclick="pasang()" style="display:none;float:right;margin-right:6px">Pasang</button><h1 style="display:flex;align-items:center;gap:8px"><img src="icons/icon-192.png" alt="" width="32" height="32" style="border-radius:8px">Kolektor App</h1><small id="dt"></small></header>
+<header><button onclick="logout()" style="float:right">Keluar</button><button id="ins" onclick="pasang()" style="display:none;float:right;margin-right:6px">Pasang</button><h1 style="display:flex;align-items:center;gap:8px"><img src="icon-192.png" alt="" width="32" height="32" style="border-radius:8px">Kolektor App</h1><small id="dt"></small></header>
 <main id="app"></main>
 <nav><button data-t="jdw" onclick="go('jdw')">Jadwal</button><button data-t="rute" onclick="go('rute')">Rute</button><button data-t="h7" onclick="go('h7')">H-7 Urgen</button><button data-t="nsb" onclick="go('nsb')">Nasabah</button></nav>
 <div id="modal"></div><div id="toast"></div>
@@ -94,7 +94,7 @@ async function saveOrder(){const rows=S.order.map((k,i)=>{const p=k.split('|');r
 async function syncPlan(){const P=S.plan;await sb.from('jadwal').delete().eq('organisasi_id',ORG).eq('petugas_id',UID).in('tanggal',P.days.map(x=>x.d));
  const rows=[];P.days.forEach(x=>x.ids.forEach((id,i)=>rows.push({organisasi_id:ORG,nasabah_id:id,petugas_id:UID,tanggal:x.d,urutan:i})));
  if(rows.length){const{error}=await sb.from('jadwal').insert(rows);if(error)toast(error.message)}}
-function authView(m){$('nav').style.display='none';$('#app').innerHTML=`<div class='c' style='margin-top:20px'><div style='background:#fff;border-radius:12px;padding:8px;margin-bottom:10px;text-align:center'><img src='icons/logo.png' alt='Kolektor App' style='width:min(200px,70%);height:auto'></div><h2 style='margin-top:0'>Masuk ke akun</h2><label>Email</label><input id='em' type='email' autocomplete='email'><label>Kata sandi (minimal 6 karakter)</label><input id='pw' type='password' autocomplete='current-password'><div class='row'><button class='p' onclick='login()'>Masuk</button><button onclick='daftar()'>Daftar</button></div><div style='margin-top:10px'><button onclick='lupa()' style='border:0;background:none;color:var(--ac);padding:4px 0'>Lupa kata sandi?</button></div><div class='ct' id='am'>${m||''}</div><div class='ct'>Kolektor baru: tekan Daftar. Data Anda bersifat pribadi dan tidak bisa dilihat pengguna lain.</div></div>`}
+function authView(m){$('nav').style.display='none';$('#app').innerHTML=`<div class='c' style='margin-top:20px'><div style='background:#fff;border-radius:12px;padding:8px;margin-bottom:10px;text-align:center'><img src='logo.png' alt='Kolektor App' style='width:min(200px,70%);height:auto'></div><h2 style='margin-top:0'>Masuk ke akun</h2><label>Email</label><input id='em' type='email' autocomplete='email'><label>Kata sandi (minimal 6 karakter)</label><input id='pw' type='password' autocomplete='current-password'><div class='row'><button class='p' onclick='login()'>Masuk</button><button onclick='daftar()'>Daftar</button></div><div style='margin-top:10px'><button onclick='lupa()' style='border:0;background:none;color:var(--ac);padding:4px 0'>Lupa kata sandi?</button></div><div class='ct' id='am'>${m||''}</div><div class='ct'>Kolektor baru: tekan Daftar. Data Anda bersifat pribadi dan tidak bisa dilihat pengguna lain.</div></div>`}
 async function login(){const{error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error)$('#am').textContent=error.message;else boot()}
 async function daftar(){const{data,error}=await sb.auth.signUp({email:$('#em').value.trim(),password:$('#pw').value});if(error)$('#am').textContent=error.message;else if(data.session)boot();else $('#am').textContent='Cek email Anda untuk konfirmasi, lalu masuk.'}
 async function lupa(){const e=$('#em').value.trim();if(!e){$('#am').textContent='Isi email dulu, lalu tekan Lupa kata sandi.';return}
