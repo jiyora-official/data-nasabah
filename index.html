@@ -2,7 +2,7 @@
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jadwal Kunjungan Nasabah</title>
-<meta name="claude:search" content="Aplikasi penagihan lapangan untuk petugas koperasi atau kredit mikro. Nasabah dikelompokkan per kecamatan dan dukuh agar rute kunjungan satu arah, dipisah menurut besar tunggakan (sering, wajar, lancar). Tab H-7 memilih nasabah urgen dan yang sudah janji bayar seminggu sebelum jatuh tempo atau akhir bulan.">
+<meta name="claude:search" content="Aplikasi penagihan lapangan untuk petugas koperasi atau kredit mikro. Nasabah dikelompokkan per kecamatan dan dukuh agar rute kunjungan satu arah, dipisah menurut besar tunggakan (sering, wajar, lancar). Tab H-7 memilih nasabah urgen dan yang sudah janji bayar seminggu sebelum jatuh tempo atau akhir bulan. Setiap kolektor mendaftar sendiri dan datanya pribadi, tidak terlihat kolektor lain.">
 <style>
 :root{--bg:#f3f5f1;--cd:#fff;--tx:#18271f;--mu:#5d6d63;--br:#d9e0d6;--ac:#0e6b5c;--acf:#fff;--rd:#b42318;--rdb:#fde8e6;--am:#8a5200;--amb:#fcefd0;--gn:#1f6b3a;--gnb:#dff2e4;--bl:#e8efe9}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a16;--cd:#1b2620;--tx:#e6efe9;--mu:#9baba1;--br:#2c3a32;--ac:#3fb9a3;--acf:#07231d;--rd:#ff9b8f;--rdb:#3d1c18;--am:#f2bd63;--amb:#3a2b0e;--gn:#7fd69b;--gnb:#173a24;--bl:#22302a}}
@@ -74,28 +74,38 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 let S={data:[],order:[],set:{hari:15,rp:1000000,iSering:7,iWajar:14,iLancar:30},sel:{}};
 let tab='jdw',flt='perlu',q='',vis=[],armed=false;
 const SB_URL='https://vtueujblcngyqdkyajox.supabase.co',SB_KEY='sb_publishable__YsToEgvgzoeTaoYtt83Uw_-kx85les';
+let REC=/type=recovery/.test(location.hash),HERR=new URLSearchParams(location.hash.replace(/^#/,'')).get('error_description');
 const sb=supabase.createClient(SB_URL,SB_KEY);
+sb.auth.onAuthStateChange(ev=>{if(ev=='PASSWORD_RECOVERY'){REC=true;recView()}});
 let ORG='',UID='',ADMIN=false;
 function save(){}
 const fromDb=r=>({id:r.id,nm:r.nama,kc:r.kecamatan,dk:r.dukuh,hp:r.hp||'',tg:+r.tunggakan||0,hr:r.hari_tunggak||0,jt:r.tgl_jatuh_tempo||0,jj:r.janji_bayar||'',lv:r.kunjungan_terakhir||'',ct:r.catatan||''});
 const toDb=n=>({organisasi_id:ORG,nama:n.nm,kecamatan:n.kc,dukuh:n.dk,hp:n.hp||null,tunggakan:n.tg,hari_tunggak:n.hr,tgl_jatuh_tempo:n.jt||null,janji_bayar:n.jj||null,kunjungan_terakhir:n.lv||null,catatan:n.ct||null});
 const COL={hari:'batas_hari_sering',rp:'batas_rp_sering',iSering:'interval_sering',iWajar:'interval_wajar',iLancar:'interval_lancar',kuota:'kuota_harian'};
 async function saveOrder(){const rows=S.order.map((k,i)=>{const p=k.split('|');return{organisasi_id:ORG,kecamatan:p[0],dukuh:p[1],urutan:i}});await sb.from('urutan_wilayah').upsert(rows,{onConflict:'organisasi_id,kecamatan,dukuh'})}
-async function syncPlan(){const P=S.plan;await sb.from('jadwal').delete().eq('organisasi_id',ORG).in('tanggal',P.days.map(x=>x.d));
+async function syncPlan(){const P=S.plan;await sb.from('jadwal').delete().eq('organisasi_id',ORG).eq('petugas_id',UID).in('tanggal',P.days.map(x=>x.d));
  const rows=[];P.days.forEach(x=>x.ids.forEach((id,i)=>rows.push({organisasi_id:ORG,nasabah_id:id,petugas_id:UID,tanggal:x.d,urutan:i})));
  if(rows.length){const{error}=await sb.from('jadwal').insert(rows);if(error)toast(error.message)}}
-function authView(m){$('nav').style.display='none';$('#app').innerHTML=`<div class='c' style='margin-top:20px'><h2 style='margin-top:0'>Masuk ke akun</h2><label>Email</label><input id='em' type='email' autocomplete='email'><label>Kata sandi (minimal 6 karakter)</label><input id='pw' type='password' autocomplete='current-password'><div class='row'><button class='p' onclick='login()'>Masuk</button><button onclick='daftar()'>Daftar</button></div><div class='ct' id='am'>${m||''}</div></div>`}
+function authView(m){$('nav').style.display='none';$('#app').innerHTML=`<div class='c' style='margin-top:20px'><h2 style='margin-top:0'>Masuk ke akun</h2><label>Email</label><input id='em' type='email' autocomplete='email'><label>Kata sandi (minimal 6 karakter)</label><input id='pw' type='password' autocomplete='current-password'><div class='row'><button class='p' onclick='login()'>Masuk</button><button onclick='daftar()'>Daftar</button></div><div style='margin-top:10px'><button onclick='lupa()' style='border:0;background:none;color:var(--ac);padding:4px 0'>Lupa kata sandi?</button></div><div class='ct' id='am'>${m||''}</div><div class='ct'>Kolektor baru: tekan Daftar. Data Anda bersifat pribadi dan tidak bisa dilihat pengguna lain.</div></div>`}
 async function login(){const{error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error)$('#am').textContent=error.message;else boot()}
 async function daftar(){const{data,error}=await sb.auth.signUp({email:$('#em').value.trim(),password:$('#pw').value});if(error)$('#am').textContent=error.message;else if(data.session)boot();else $('#am').textContent='Cek email Anda untuk konfirmasi, lalu masuk.'}
+async function lupa(){const e=$('#em').value.trim();if(!e){$('#am').textContent='Isi email dulu, lalu tekan Lupa kata sandi.';return}
+ const{error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});
+ $('#am').textContent=error?error.message:'Jika email terdaftar, link untuk mengatur ulang kata sandi sudah dikirim. Cek email Anda, termasuk folder spam.'}
+function recView(){$('nav').style.display='none';$('#app').innerHTML=`<div class='c' style='margin-top:20px'><h2 style='margin-top:0'>Atur kata sandi baru</h2><label>Kata sandi baru (minimal 6 karakter)</label><input id='n1' type='password' autocomplete='new-password'><label>Ulangi kata sandi baru</label><input id='n2' type='password' autocomplete='new-password'><div class='row'><button class='p' onclick='simpanSandi()'>Simpan</button></div><div class='ct' id='am'></div></div>`}
+async function simpanSandi(){const a=$('#n1').value,b=$('#n2').value;
+ if(a.length<6){$('#am').textContent='Minimal 6 karakter.';return}
+ if(a!=b){$('#am').textContent='Kedua kata sandi tidak sama.';return}
+ const{error}=await sb.auth.updateUser({password:a});if(error){$('#am').textContent=error.message;return}
+ REC=false;history.replaceState(null,'',location.pathname);toast('Kata sandi diganti');boot()}
 async function logout(){await sb.auth.signOut();ORG='';S.data=[];S.plan=null;authView()}
-function orgView(){$('nav').style.display='none';$('#app').innerHTML=`<div class='c' style='margin-top:20px'><h2 style='margin-top:0'>Buat organisasi</h2><small>Satu organisasi untuk satu kantor atau koperasi. Anda otomatis menjadi admin.</small><label>Nama kantor atau koperasi</label><input id='on'><label>Nama Anda</label><input id='pn'><div class='row'><button class='p' onclick='buatOrg()'>Buat dan mulai</button></div></div>`}
-async function buatOrg(){const nm=$('#on').value.trim();if(!nm){toast('Isi nama organisasi');return}const{error}=await sb.rpc('buat_organisasi',{p_nama:nm,p_nama_saya:$('#pn').value.trim()||null});if(error)toast(error.message);else boot()}
-async function boot(){const{data:{session}}=await sb.auth.getSession();if(!session)return authView();UID=session.user.id;
+async function boot(){if(REC)return recView();const{data:{session}}=await sb.auth.getSession();if(!session){const m=HERR?esc('Link tidak valid atau sudah kedaluwarsa. Tekan Lupa kata sandi untuk meminta link baru.'):'';HERR=null;return authView(m)}UID=session.user.id;
  const{data:a}=await sb.from('anggota').select('organisasi_id,peran,organisasi(*)').eq('user_id',UID).limit(1);
- if(!a||!a.length)return orgView();
- const o=a[0].organisasi;ORG=a[0].organisasi_id;ADMIN=a[0].peran=='admin';
+ if(!a||!a.length){if(boot.t)return authView(esc('Gagal menyiapkan akun. Coba lagi.'));boot.t=1;const{error:e}=await sb.rpc('buat_organisasi',{p_nama:'Data Kolektor',p_nama_saya:null});if(e){boot.t=0;return authView(esc(e.message))}return boot()}
+ boot.t=0;
+ const o=a[0].organisasi;ORG=a[0].organisasi_id;ADMIN=true;
  S.set={hari:o.batas_hari_sering,rp:o.batas_rp_sering,iSering:o.interval_sering,iWajar:o.interval_wajar,iLancar:o.interval_lancar,kuota:o.kuota_harian};
- const[n,w,j]=await Promise.all([sb.from('nasabah').select('*').eq('aktif',true).limit(1000),sb.from('urutan_wilayah').select('*').order('urutan'),sb.from('jadwal').select('*').gte('tanggal',iso(addD(today(),-7))).order('tanggal').order('urutan')]);
+ const[n,w,j]=await Promise.all([sb.from('nasabah').select('*').eq('aktif',true).limit(1000),sb.from('urutan_wilayah').select('*').order('urutan'),sb.from('jadwal').select('*').eq('petugas_id',UID).gte('tanggal',iso(addD(today(),-7))).order('tanggal').order('urutan')]);
  S.data=(n.data||[]).map(fromDb);S.order=(w.data||[]).map(r=>r.kecamatan+'|'+r.dukuh);S.plan=null;S.sel={};
  const rows=j.data||[];
  if(rows.length){let d=parse(rows[rows.length-1].tanggal);const ds=[];while(ds.length<6){if(d.getDay()!=0)ds.unshift(iso(d));d=addD(d,-1)}
@@ -164,13 +174,13 @@ function doCopy(){const e=$('#rt');e.select();let ok=false;try{ok=document.execC
  try{navigator.clipboard.writeText(e.value);ok=true}catch(x){}toast(ok?'Tersalin':'Teks dipilih, tekan salin manual')}
 function nlist(){const s=q.toLowerCase(),L=S.data.filter(n=>!s||(n.nm+n.kc+n.dk).toLowerCase().includes(s)).sort((a,b)=>oi(a)-oi(b)||a.nm.localeCompare(b.nm));
  return L.length?L.map(n=>'<div class="li" onclick="edit(\''+n.id+'\')"><div><b>'+esc(n.nm)+'</b><small>'+esc(n.kc)+' · '+esc(n.dk)+' · '+rp(n.tg)+'</small></div><span class="b '+kat(n)+'">'+LBL[kat(n)]+'</span></div>').join(''):'<div class="em">Belum ada nasabah. Tambah satu atau impor daftar.</div>'}
-async function setv(k,v){S.set[k]=Math.max(0,+v||0);const{error}=await sb.from('organisasi').update({[COL[k]]:S.set[k]}).eq('id',ORG);toast(error?'Gagal. Hanya admin yang bisa mengubah':'Pengaturan disimpan')}
+async function setv(k,v){S.set[k]=Math.max(0,+v||0);const{error}=await sb.from('organisasi').update({[COL[k]]:S.set[k]}).eq('id',ORG);toast(error?'Gagal menyimpan pengaturan':'Pengaturan disimpan')}
 function vNsb(){const f=(l,k)=>'<div><label>'+l+'</label><input type="number" inputmode="numeric" value="'+S.set[k]+'" onchange="setv(\''+k+'\',this.value)"></div>';
  return '<div class="row" style="margin:8px 0"><button class="p" onclick="edit()" style="flex:1">+ Tambah nasabah</button><button onclick="imp()" style="flex:1">Impor daftar</button></div>'+
  '<details><summary>Aturan kategori dan frekuensi</summary><div class="g2">'+f('Sering jika tunggak ≥ (hari)','hari')+f('atau tunggakan ≥ (Rp)','rp')+f('Kunjungi Sering tiap (hari)','iSering')+f('Kunjungi Wajar tiap (hari)','iWajar')+f('Kunjungi Lancar tiap (hari)','iLancar')+f('Kunjungan per hari','kuota')+'</div></details>'+
  '<input id="sq" placeholder="Cari nama, kecamatan, dukuh" value="'+esc(q)+'" oninput="q=this.value;$(\'#nl\').innerHTML=nlist()" style="margin:6px 0 10px"><div id="nl">'+nlist()+'</div>'+
- '<div style="margin-top:16px"><button class="d" id="wipe" onclick="wipe()">Hapus semua data</button></div>'}
-async function wipe(){if(!ADMIN){toast('Hanya admin');return}if(!armed){armed=true;$('#wipe').textContent='Yakin? Tekan lagi untuk menghapus semua';setTimeout(()=>{armed=false;const b=$('#wipe');if(b)b.textContent='Hapus semua data'},4000);return}
+ '<div style="margin-top:16px"><button class="d" id="wipe" onclick="wipe()">Hapus semua data saya</button></div>'}
+async function wipe(){if(!armed){armed=true;$('#wipe').textContent='Yakin? Tekan lagi untuk menghapus semua';setTimeout(()=>{armed=false;const b=$('#wipe');if(b)b.textContent='Hapus semua data saya'},4000);return}
  armed=false;await sb.from('nasabah').delete().eq('organisasi_id',ORG);S.data=[];S.order=[];S.sel={};render();toast('Semua data dihapus')}
 const fld=(l,i,v,t,x)=>'<div><label>'+l+'</label><input id="f_'+i+'" type="'+(t||'text')+'" value="'+esc(v)+'" '+(x||'')+'></div>';
 function edit(id){const n=S.data.find(x=>x.id==id)||{nm:'',kc:'',dk:'',hp:'',tg:0,hr:0,jt:'',jj:'',lv:'',ct:''};
