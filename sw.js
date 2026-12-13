@@ -1,54 +1,96 @@
-// Service worker Kolektor App. Naikkan nomor V setiap kali daftar SHELL berubah.
-const V = 'kolektor-v2';
-const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'logo.png', 'favicon-32.png'];
+// Naikkan versi setiap kali ada perubahan pada daftar SHELL atau file CSS/HTML
+const V = 'kolektor-v3';
+
+const SHELL = [
+  './',
+  'index.html',
+  'tema-kolektor.css', // Ditambahkan agar tema tidak hilang saat offline
+  'manifest.json',
+  'icon-192.png',
+  'icon-512.png',
+  'logo.png',
+  'favicon-32.png'
+];
+
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
 
+// 1. INSTALL: Simpan aset inti & library Supabase
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(V);
     await c.addAll(SHELL);
-    try { await c.put(CDN, await fetch(CDN, { mode: 'no-cors' })); } catch (_) {}
+    try {
+      // Hapus { mode: 'no-cors' } agar response valid & bisa dieksekusi saat offline
+      const res = await fetch(CDN);
+      if (res.ok) await c.put(CDN, res);
+    } catch (_) {}
     await self.skipWaiting();
   })());
 });
 
+// 2. ACTIVATE: Bersihkan cache versi lama
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== V) await caches.delete(k);
+    for (const k of await caches.keys()) {
+      if (k !== V) await caches.delete(k);
+    }
     await self.clients.claim();
   })());
 });
 
+// 3. FETCH: Atur lalu lintas data & aset
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
 
-  // Data dan login Supabase TIDAK PERNAH disimpan di cache: selalu langsung ke jaringan.
+  // A. API & Auth Supabase: Selalu langsung ke jaringan (real-time)
   if (u.hostname.endsWith('supabase.co') || u.hostname.endsWith('supabase.in')) return;
 
-  // Library Supabase dari CDN: pakai salinan lokal agar aplikasi bisa terbuka saat sinyal buruk.
+  // B. Library Supabase dari CDN: Cache-First (sangat jarang berubah)
   if (r.url === CDN) {
-    e.respondWith(caches.match(CDN).then(h => h || fetch(r).then(x => {
-      const k = x.clone(); caches.open(V).then(c => c.put(CDN, k)); return x;
-    })));
+    e.respondWith(
+      caches.match(CDN).then(cached => cached || fetch(r).then(res => {
+        if (res.ok) {
+          const clone = res.clone();
+          caches.open(V).then(c => c.put(CDN, clone));
+        }
+        return res;
+      }))
+    );
     return;
   }
 
+  // Abaikan domain eksternal lainnya
   if (u.origin !== location.origin) return;
 
-  // Halaman aplikasi: ambil versi terbaru dari jaringan, cadangan dari cache.
-  if (r.mode === 'navigate') {
-    e.respondWith(fetch(r).then(x => {
-      if (x.ok) { const k = x.clone(); caches.open(V).then(c => c.put('index.html', k)); }
-      return x;
-    }).catch(() => caches.match('index.html').then(h => h || caches.match('./'))));
+  // C. Halaman HTML & File CSS/JS Lokal: Network-First (selalu tampilkan desain terbaru)
+  if (r.mode === 'navigate' || r.destination === 'style' || r.destination === 'script') {
+    e.respondWith(
+      fetch(r)
+        .then(res => {
+          if (res.ok) {
+            const clone = res.clone();
+            caches.open(V).then(c => c.put(r, clone));
+          }
+          return res;
+        })
+        .catch(() => caches.match(r).then(cached => cached || caches.match('index.html')))
+    );
     return;
   }
 
-  // Ikon dan berkas statis: cache dulu, diperbarui di belakang layar.
-  e.respondWith(caches.match(r).then(h => {
-    const n = fetch(r).then(x => { if (x.ok) { const k = x.clone(); caches.open(V).then(c => c.put(r, k)); } return x; }).catch(() => h);
-    return h || n;
-  }));
+  // D. Ikon & Gambar: Cache-First dengan pembaruan di latar belakang
+  e.respondWith(
+    caches.match(r).then(cached => {
+      const networkFetch = fetch(r).then(res => {
+        if (res.ok) {
+          const clone = res.clone();
+          caches.open(V).then(c => c.put(r, clone));
+        }
+        return res;
+      }).catch(() => cached);
+      return cached || networkFetch;
+    })
+  );
 });
