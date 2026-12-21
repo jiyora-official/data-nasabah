@@ -159,21 +159,14 @@ async function saveV(id){const n=S.data.find(x=>x.id==id),g=x=>$('#f_'+x).value.
  if(n.tg<=0){n.hr=0;n.jj=''}
  const e1=(await sb.from('nasabah').update(toDb(n)).eq('id',id)).error,e2=(await sb.from('kunjungan').insert({organisasi_id:ORG,nasabah_id:id,tanggal:n.lv,tunggakan_setelah:n.tg,hari_tunggak_setelah:n.hr,janji_bayar:n.jj||null,catatan:n.ct||null})).error;
  if(e1||e2){toast((e1||e2).message);return}cl();render();toast('Kunjungan dicatat')}
-function imp(){modal('<h3>Impor daftar nasabah</h3><small>Satu nasabah per baris, dipisah titik koma (bisa tempel dari Excel):<br>Nama; Kecamatan; Dukuh; HP; Tunggakan; Hari menunggak; Tgl jatuh tempo; Janji bayar (thn-bln-tgl, boleh kosong)</small><textarea id="imp" rows="9" placeholder="Bu Ani; Karangmojo; Ngasem; 0812...; 1500000; 20; 15; 2026-12-18" style="margin-top:8px"></textarea><div class="row"><button onclick="cl()">Batal</button><button class="p" onclick="doImp()">Impor</button></div>')}
-async function doImp(){const rows=[];$('#imp').value.split('\n').forEach(l=>{const p=l.split(/[;\t|]/).map(x=>x.trim());
- if(p.length<3||!p[0]||p[0].toLowerCase()=='nama')return;
- rows.push(toDb({nm:p[0],kc:tc(p[1]),dk:tc(p[2]),hp:p[3]||'',tg:+(p[4]||'').replace(/\D/g,'')||0,hr:+p[5]||0,jt:Math.min(31,+p[6]||0),jj:/^\d{4}-\d\d-\d\d$/.test(p[7]||'')?p[7]:'',lv:'',ct:''}))});
- if(!rows.length){toast('Tidak ada baris yang valid');return}
- const{data,error}=await sb.from('nasabah').insert(rows).select();if(error){toast(error.message);return}
- data.forEach(r=>S.data.push(fromDb(r)));cl();render();toast(data.length+' nasabah diimpor')}
-const DAY=['Min','Sen','Sel','Rab','Kam','Jum','Sab'],DAYF=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],NL=String.fromCharCode(10);
-let pd=-1,mvId='';
-const Q=()=>Math.max(1,+S.set.kuota||7),byId=id=>S.data.find(n=>n.id==id);
-function wdays(){let d=today();if(d.getDay()==0)d=addD(d,1);const o=[];while(o.length<6){if(d.getDay()!=0)o.push(iso(d));d=addD(d,1)}return o}
-function score(n,hm){const k=kat(n);let s=k=='sering'?50+Math.min(+n.hr||0,90)/3:k=='wajar'?20:2;s+=Math.min((+n.tg||0)/100000,30);const h=hm[n.id];if(h)s+=h=='janji'?60:h=='urgen'?35:10;s+=n.lv?Math.max(0,diff(today(),parse(n.lv))-iv(n))*0.5:5;return s}
-function sortDay(day){day.ids.sort((a,b)=>oi(byId(a))-oi(byId(b))||byId(b).tg-byId(a).tg)}
-function gen(){const days=wdays(),Qn=Q(),hm={};h7data().forEach(x=>hm[x.n.id]=x.tier);const last=days[5];
-let pool=S.data.filter(n=>perlu(n)||hm[n.id]||(n.jj&&n.tg>0&&n.jj<=last)).map(n=>{let pin=-1;if(n.jj&&n.tg>0&&n.jj<=last){pin=0;days.forEach((d,i)=>{if(d<=n.jj)pin=i})}return{n,pin,s:score(n,hm)+(pin>=0?500:0)}});
+function imp(){modal(`<h3>Impor daftar nasabah</h3>
+<div class='row'><button class='p' onclick="document.getElementById('csvFile').click()">Pilih file CSV</button><button onclick='unduhTemplate()'>Unduh template</button></div>
+<input type='file' id='csvFile' accept='.csv,.txt,text/csv' style='display:none' onchange='bacaCsv(this)'>
+<small style='display:block;margin:10px 0'>Format CSV tiap kantor boleh beda — setelah file dipilih, kamu bisa mencocokkan kolomnya (mis. "Nama Debitur" → Nama, "Saldo Tunggakan" → Tunggakan) sebelum impor. Pemisah koma/titik koma/tab terdeteksi otomatis.</small>
+<details><summary>Atau tempel manual</summary><small>Satu nasabah per baris, dipisah titik koma:<br>Nama; Kecamatan; Dukuh; HP; Tunggakan; Hari menunggak; Tgl jatuh tempo; Janji bayar</small>
+<textarea id="imp" rows="7" placeholder="Bu Ani; Karangmojo; Ngasem; 0812...; 1500000; 20; 15; 2026-12-18" style="margin-top:8px"></textarea>
+<div class="row"><button class="p" onclick="doImp()">Impor tempelan</button></div></details>
+<div class="row"><button onclick="cl()">Batal</button></div>`)}return{n,pin,s:score(n,hm)+(pin>=0?500:0)}});
 pool.sort((a,b)=>b.s-a.s);const left=Math.max(0,pool.length-Qn*6);pool=pool.slice(0,Qn*6);
 const out=days.map(d=>({d,ids:[]}));
 out.forEach((day,i)=>{pool.filter(x=>x.pin>=0&&x.pin<=i).sort((a,b)=>a.pin-b.pin||b.s-a.s).slice(0,Qn).forEach(x=>{day.ids.push(x.n.id);pool.splice(pool.indexOf(x),1)});
@@ -215,4 +208,58 @@ reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw
 if(reg.waiting&&navigator.serviceWorker.controller)reg.waiting.postMessage({type:'SKIP_WAITING'});
 }catch(e){}})}
 $('#app').innerHTML='<div class="em">Memuat…</div>';boot();
+
+// ===== Impor CSV fleksibel (pemetaan kolom) =====
+let CSV=null;
+const FIELD=[['nm','Nama',1],['kc','Kecamatan',1],['dk','Dukuh/Desa',1],['hp','No. HP',0],['tg','Tunggakan (Rp)',0],['hr','Hari menunggak',0],['jt','Tgl jatuh tempo',0],['jj','Janji bayar',0],['ct','Catatan',0]];
+const SINONIM={nm:['nama','nama nasabah','nama debitur','debitur','nasabah','customer','nama pelanggan','pelanggan'],kc:['kecamatan','kec','wilayah','area'],dk:['dukuh','desa','kelurahan','kampung','alamat','dusun'],hp:['hp','no hp','no. hp','telepon','telp','whatsapp','wa','no telepon','nomor hp','handphone'],tg:['tunggakan','saldo tunggakan','sisa tunggakan','nominal','jumlah tunggakan','outstanding','sisa','saldo'],hr:['hari menunggak','hari tunggak','lama menunggak','umur tunggakan','dpd','hari'],jt:['jatuh tempo','tgl jatuh tempo','tanggal jatuh tempo','tempo','due date'],jj:['janji bayar','tgl janji','tanggal janji','janji'],ct:['catatan','keterangan','note','notes']};
+function unduhTemplate(){const isi='Nama;Kecamatan;Dukuh;HP;Tunggakan;Hari menunggak;Tgl jatuh tempo;Janji bayar\nBu Ani;Karangmojo;Ngasem;081234567890;1500000;20;15;2026-12-18\n';const u=URL.createObjectURL(new Blob(['\ufeff'+isi],{type:'text/csv'}));const l=document.createElement('a');l.href=u;l.download='template-nasabah.csv';l.click();URL.revokeObjectURL(u)}
+function parseCsv(teks){teks=teks.replace(/^\ufeff/,'');const baris0=teks.split(/\r?\n/)[0]||'';let delim=';';let best=-1;for(const d of [';','\t','|',',']){const c=baris0.split(d).length;if(c>best){best=c;delim=d}}
+ const rows=[];let row=[],cur='',q=false;for(let i=0;i<teks.length;i++){const c=teks[i];
+  if(q){if(c==='"'){if(teks[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+  else if(c==='"')q=true;
+  else if(c===delim){row.push(cur.trim());cur=''}
+  else if(c==='\n'){row.push(cur.trim());cur='';if(row.some(x=>x!==''))rows.push(row);row=[]}
+  else if(c!=='\r')cur+=c}
+ row.push(cur.trim());if(row.some(x=>x!==''))rows.push(row);return rows}
+function cocokKolom(header){const h=header.map(x=>String(x).toLowerCase().trim());const map={};
+ for(const[f]of FIELD){let idx=h.findIndex(x=>SINONIM[f].includes(x));if(idx<0)idx=h.findIndex(x=>SINONIM[f].some(s=>x.includes(s)));map[f]=idx}return map}
+async function bacaCsv(inp){const f=inp.files&&inp.files[0];if(!f)return;const teks=await f.text();const rows=parseCsv(teks);
+ if(rows.length<2)return popup('File kosong','File CSV tidak berisi data. Pastikan ada baris judul dan minimal satu baris nasabah.');
+ const header=rows[0];const map=cocokKolom(header);const adaJudul=Object.values(map).some(v=>v>=0);
+ CSV={header:adaJudul?header:header.map((_,i)=>'Kolom '+(i+1)),data:adaJudul?rows.slice(1):rows,map:adaJudul?map:{nm:0,kc:1,dk:2,hp:3,tg:4,hr:5,jt:6,jj:7,ct:-1}};
+ const opsi=sel=>"<option value='-1'>— tidak dipakai —</option>"+CSV.header.map((h,i)=>`<option value='${i}'${i===sel?' selected':''}>${esc(h)}</option>`).join('');
+ modal(`<h3>Cocokkan kolom CSV</h3><small>${CSV.data.length} baris data terbaca dari ${esc(f.name)}. Periksa pasangan kolomnya, ubah bila perlu, lalu impor. Kolom bertanda * wajib.</small>`+
+ FIELD.map(([k,label,wajib])=>`<label style='display:block;font-weight:700;font-size:13px;margin:12px 0 5px'>${label}${wajib?' *':''}</label><select id='map_${k}'>${opsi(CSV.map[k])}</select>`).join('')+
+ `<div class='row' style='margin-top:16px'><button onclick='imp()'>Kembali</button><button class='p' onclick='imporCsv()'>Impor ${CSV.data.length} nasabah</button></div>`)}
+function angka(v){return +String(v||'').replace(/[^\d-]/g,'')||0}
+function tglIso(v){v=String(v||'').trim();if(!v)return null;let m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+'-'+z(+m[2])+'-'+z(+m[3]);
+ m=v.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);if(m)return m[3]+'-'+z(+m[2])+'-'+z(+m[1]);return null}
+async function imporCsv(){if(!CSV)return;const map={};for(const[f]of FIELD)map[f]=+$('#map_'+f).value;
+ if(map.nm<0||map.kc<0||map.dk<0)return popup('Kolom wajib belum dipilih','Nama, Kecamatan, dan Dukuh/Desa wajib dicocokkan ke kolom CSV.');
+ const ambil=(r,f)=>map[f]>=0?(r[map[f]]||'').trim():'';
+ const rows=CSV.data.map(r=>({organisasi_id:ORG,nama:ambil(r,'nm'),kecamatan:tc(ambil(r,'kc')),dukuh:tc(ambil(r,'dk')),hp:ambil(r,'hp')||null,tunggakan:angka(ambil(r,'tg')),hari_tunggak:angka(ambil(r,'hr')),tgl_jatuh_tempo:Math.min(31,Math.max(0,angka(ambil(r,'jt'))))||null,janji_bayar:tglIso(ambil(r,'jj')),catatan:ambil(r,'ct')||null})).filter(r=>r.nama&&r.kecamatan&&r.dukuh);
+ if(!rows.length)return popup('Tidak ada data valid','Tidak ada baris dengan Nama, Kecamatan, dan Dukuh terisi. Periksa pemetaan kolomnya.');
+ loading(1,'Mengimpor '+rows.length+' nasabah…');
+ const{data,error}=await sb.from('nasabah').insert(rows).select();loading(0);
+ if(error)return popup('Gagal impor',pesanError(error));
+ (data||[]).forEach(r=>S.data.push(fromDb(r)));CSV=null;cl();render();
+ popup('Impor berhasil',rows.length+' nasabah masuk. Jadwal akan tersusun dari data terbaru.','✅')}
+// ===== Ekspor kunjungan hari ini ke PDF =====
+async function eksporPdfHariIni(){loading(1,'Menyiapkan PDF…');
+ const td=iso(today());
+ const{data,error}=await sb.from('kunjungan').select('*').eq('tanggal',td).order('created_at');
+ loading(0);if(error)return popup('Gagal ekspor',pesanError(error));
+ const rows=data||[];const tgl=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const isi=rows.map((k,i)=>{const n=S.data.find(x=>x.id===k.nasabah_id)||{};
+  return `<tr><td>${i+1}</td><td><b>${esc(n.nm||'-')}</b><br><small>${esc(n.kc||'')} · ${esc(n.dk||'')}</small></td><td>${rp(k.tunggakan_setelah||0)}</td><td>${k.hari_tunggak_setelah||0} hari</td><td>${k.janji_bayar?fd(parse(k.janji_bayar)):'-'}</td><td>${esc(k.catatan||'-')}</td></tr>`}).join('');
+ const html=`<!doctype html><html lang='id'><head><meta charset='utf-8'><title>Kunjungan ${td}</title>
+ <style>body{font-family:system-ui,sans-serif;color:#0e1a38;padding:24px}h1{font-size:20px;margin:0}small{color:#56637f}table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px}th,td{border:1px solid #d8dfec;padding:8px;text-align:left;vertical-align:top}th{background:#0a2a68;color:#fff}tr:nth-child(even)td{background:#f4f7fd}@media print{button{display:none}}</style></head>
+ <body><h1>Laporan Kunjungan Hari Ini</h1><small>Kolektor App · ${tgl} · ${rows.length} kunjungan${window.UEMAIL?' · '+esc(window.UEMAIL):''}</small>
+ ${rows.length?`<table><tr><th>No</th><th>Nasabah</th><th>Tunggakan</th><th>Menunggak</th><th>Janji bayar</th><th>Catatan</th></tr>${isi}</table>`:'<p>Belum ada kunjungan tercatat hari ini.</p>'}
+ <p><button onclick='window.print()' style='padding:12px 20px;border-radius:12px;background:#0a2a68;color:#fff;border:0;font-weight:700'>Simpan / Cetak PDF</button></p>
+ <script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script></body></html>`;
+ const w=window.open('','_blank');if(!w)return popup('Popup terblokir','Izinkan popup di browser untuk membuka PDF.');
+ w.document.write(html);w.document.close()}
+
 window.__appReady=true;
