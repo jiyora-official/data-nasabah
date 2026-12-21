@@ -205,5 +205,12 @@ let DIP=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e;window._bip=e});
 addEventListener('appinstalled',()=>{DIP=null;$('#ins').style.display='none'});
 async function pasang(){if(!DIP)return;DIP.prompt();await DIP.userChoice;DIP=null;$('#ins').style.display='none'}
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator){let _reload=false;const _muatUlang=()=>{if(_reload)return;const last=+sessionStorage.getItem('sw-reload')||0;if(Date.now()-last<15000)return;_reload=true;sessionStorage.setItem('sw-reload',Date.now());location.reload()};
+navigator.serviceWorker.addEventListener('controllerchange',_muatUlang);
+addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('sw.js');
+const cek=()=>reg.update().catch(()=>{});cek();setInterval(cek,15*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)cek()});
+reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){try{toast('Versi baru tersedia, memperbarui…')}catch(e){}nw.postMessage({type:'SKIP_WAITING'});setTimeout(_muatUlang,1200)}})});
+if(reg.waiting&&navigator.serviceWorker.controller)reg.waiting.postMessage({type:'SKIP_WAITING'});
+}catch(e){}})}
 $('#app').innerHTML='<div class="em">Memuat…</div>';boot();
