@@ -4,8 +4,8 @@
 <title>Kolektor App</title>
 <meta name="claude:search" content="Kolektor App, aplikasi web yang bisa dipasang di layar utama ponsel. Aplikasi penagihan lapangan untuk petugas koperasi atau kredit mikro. Nasabah dikelompokkan per kecamatan dan dukuh agar rute kunjungan satu arah, dipisah menurut besar tunggakan (sering, wajar, lancar). Tab H-7 memilih nasabah urgen dan yang sudah janji bayar seminggu sebelum jatuh tempo atau akhir bulan. Setiap kolektor mendaftar sendiri dan datanya pribadi, tidak terlihat kolektor lain.">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
 <meta name="theme-color" content="#1769e8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1E3A8A" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
@@ -154,7 +154,7 @@ button:disabled{opacity:.55;cursor:wait}
 #drawer .keluar{color:#b42318!important;font-weight:700}
 #modal .ov{z-index:300}#toast{z-index:230}
 </style></head><body><div id='loading'><div class='box'><div class='spin'></div><div id='loadingText'>Memuat…</div></div></div><div id='popup'><div class='box'><div class='ikon' id='popupIkon'>⚠️</div><h3 id='popupJudul'>Gagal</h3><p id='popupPesan'></p><button class='p' onclick='tutupPopup()'>Mengerti</button></div></div>
-<header><button id='userBtn' onclick='bukaMenu()' aria-label='Menu pengguna'><svg viewBox='0 0 24 24'><circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 3.6-6 8-6s8 2 8 6'/></svg></button><h1 style="display:flex;align-items:center;gap:8px"><img src="icon-192.png" alt="" width="32" height="32" style="border-radius:8px">Kolektor App</h1><small id="dt"></small></header>
+<header><button id='userBtn' onclick='bukaMenu()' aria-label='Menu pengguna'><svg viewBox='0 0 24 24'><circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 3.6-6 8-6s8 2 8 6'/></svg></button><h1 style="display:flex;align-items:center;gap:8px"><img src="icon.svg" alt="" width="32" height="32" style="border-radius:8px">Kolektor App</h1><small id="dt"></small></header>
 <div id='drawerWrap' onclick='if(event.target===this)tutupMenu()'><aside id='drawer'>
 <div class='kepala'><div class='avatar'><svg viewBox='0 0 24 24'><circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 3.6-6 8-6s8 2 8 6'/></svg></div><div class='email' id='menuEmail'>Kolektor</div><div class='sub'>Data Kolektor</div></div>
 <div class='menu'>
