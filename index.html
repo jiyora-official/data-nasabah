@@ -153,21 +153,22 @@ button:disabled{opacity:.55;cursor:wait}
 #drawer .menu hr{border:0;border-top:1px solid #e3e9f4;margin:8px 4px}
 #drawer .keluar{color:#b42318!important;font-weight:700}
 #modal .ov{z-index:300}#toast{z-index:230}
+#drawer .menu .ic{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#eef3fb;color:#0a2a68;flex:none}#drawer .keluar .ic{background:#fde8e6;color:#b42318}
 </style></head><body><div id='loading'><div class='box'><div class='spin'></div><div id='loadingText'>Memuat…</div></div></div><div id='popup'><div class='box'><div class='ikon' id='popupIkon'>⚠️</div><h3 id='popupJudul'>Gagal</h3><p id='popupPesan'></p><button class='p' onclick='tutupPopup()'>Mengerti</button></div></div>
 <header><button id='userBtn' onclick='bukaMenu()' aria-label='Menu pengguna'><svg viewBox='0 0 24 24'><circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 3.6-6 8-6s8 2 8 6'/></svg></button><h1 style="display:flex;align-items:center;gap:8px"><img src="icon.svg" alt="" width="32" height="32" style="border-radius:8px">Kolektor App</h1><small id="dt"></small></header>
 <div id='drawerWrap' onclick='if(event.target===this)tutupMenu()'><aside id='drawer'>
 <div class='kepala'><div class='avatar'><svg viewBox='0 0 24 24'><circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 3.6-6 8-6s8 2 8 6'/></svg></div><div class='email' id='menuEmail'>Kolektor</div><div class='sub'>Data Kolektor</div></div>
 <div class='menu'>
-<button onclick="menuKe('jdw')"><span class='ic'>📅</span>Jadwal</button>
-<button onclick="menuKe('rute')"><span class='ic'>📍</span>Rute</button>
-<button onclick="menuKe('h7')"><span class='ic'>⏰</span>H-7 Urgen</button>
-<button onclick="menuKe('nsb')"><span class='ic'>👥</span>Nasabah</button>
+<button onclick="menuKe('jdw')"><span class='ic'><svg viewBox='0 0 24 24' width='23' height='23' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4' width='18' height='18' rx='3'/><path d='M16 2v4M8 2v4M3 10h18'/></svg></span>Jadwal</button>
+<button onclick="menuKe('rute')"><span class='ic'><svg viewBox='0 0 24 24' width='23' height='23' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z'/><circle cx='12' cy='10' r='3'/></svg></span>Rute</button>
+<button onclick="menuKe('h7')"><span class='ic'><svg viewBox='0 0 24 24' width='23' height='23' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='13' r='8'/><path d='M12 9v4l2.5 2.5M5 3L2.5 5.5M19 3l2.5 2.5'/></svg></span>H-7 Urgen</button>
+<button onclick="menuKe('nsb')"><span class='ic'><svg viewBox='0 0 24 24' width='23' height='23' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/><circle cx='9' cy='7' r='4'/><path d='M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'/></svg></span>Nasabah</button>
 <hr>
-<button onclick='tutupMenu();edit()'><span class='ic'>➕</span>Tambah nasabah</button>
-<button onclick='tutupMenu();imp()'><span class='ic'>📥</span>Impor daftar</button>
-<button id='menuPasang' onclick='tutupMenu();pasang()' style='display:none'><span class='ic'>📲</span>Pasang aplikasi</button>
+<button onclick='tutupMenu();edit()'><span class='ic'><svg viewBox='0 0 24 24' width='23' height='23' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='M12 8v8M8 12h8'/></svg></span>Tambah nasabah</button>
+<button onclick='tutupMenu();imp()'><span class='ic'><svg viewBox='0 0 24 24' width='23' height='23' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/><path d='M7 10l5 5 5-5M12 15V3'/></svg></span>Impor daftar</button>
+<button id='menuPasang' onclick='tutupMenu();pasang()' style='display:none'><span class='ic'><svg viewBox='0 0 24 24' width='23' height='23' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='6' y='2' width='12' height='20' rx='3'/><path d='M12 18h.01M9 6h6'/></svg></span>Pasang aplikasi</button>
 <hr>
-<button class='keluar' onclick='tutupMenu();logout()'><span class='ic'>🚪</span>Keluar</button>
+<button class='keluar' onclick='tutupMenu();logout()'><span class='ic'><svg viewBox='0 0 24 24' width='23' height='23' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/><path d='M16 17l5-5-5-5M21 12H9'/></svg></span>Keluar</button>
 </div></aside></div><main id="app"></main>
 <nav><button data-t="jdw" onclick="go('jdw')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg><span>Jadwal</span></button><button data-t="rute" onclick="go('rute')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg><span>Rute</span></button><button data-t="h7" onclick="go('h7')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg><span>H-7 Urgen</span></button><button data-t="nsb" onclick="go('nsb')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Nasabah</span></button></nav>
 <div id="modal"></div><div id="toast"></div>
