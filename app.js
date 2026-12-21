@@ -166,7 +166,29 @@ function imp(){modal(`<h3>Impor daftar nasabah</h3>
 <details><summary>Atau tempel manual</summary><small>Satu nasabah per baris, dipisah titik koma:<br>Nama; Kecamatan; Dukuh; HP; Tunggakan; Hari menunggak; Tgl jatuh tempo; Janji bayar</small>
 <textarea id="imp" rows="7" placeholder="Bu Ani; Karangmojo; Ngasem; 0812...; 1500000; 20; 15; 2026-12-18" style="margin-top:8px"></textarea>
 <div class="row"><button class="p" onclick="doImp()">Impor tempelan</button></div></details>
-<div class="row"><button onclick="cl()">Batal</button></div>`)}return{n,pin,s:score(n,hm)+(pin>=0?500:0)}});
+<div class="row"><button onclick="cl()">Batal</button></div>`)}
+async function doImp(){const rows=[];$('#imp').value.split('\n').forEach(l=>{const p=l.split(/[;\t|]/).map(x=>x.trim());
+ if(p.length>=3&&p[0])rows.push({organisasi_id:ORG,nama:p[0],kecamatan:tc(p[1]),dukuh:tc(p[2]),hp:p[3]||null,tunggakan:+String(p[4]||'').replace(/\D/g,'')||0,hari_tunggak:+p[5]||0,tgl_jatuh_tempo:Math.min(31,Math.max(0,+p[6]||0))||null,janji_bayar:p[7]||null})});
+ if(!rows.length)return popup('Tidak ada data','Tempel minimal satu baris: Nama; Kecamatan; Dukuh.');
+ loading(1,'Mengimpor '+rows.length+' nasabah…');
+ const{data,error}=await sb.from('nasabah').insert(rows).select();loading(0);
+ if(error)return popup('Gagal impor',pesanError(error));
+ (data||[]).forEach(r=>S.data.push(fromDb(r)));cl();render();popup('Impor berhasil',rows.length+' nasabah masuk.','✅')}
+const DAY=['Min','Sen','Sel','Rab','Kam','Jum','Sab'],DAYF=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],NL='\n';
+let pd=-1,mvId=null;
+const byId=id=>S.data.find(x=>x.id==id);
+const Q=()=>S.set.kuota||Math.max(1,Math.ceil(S.data.filter(perlu).length/6))||1;
+const score=(n,hm)=>{let s=0;if(kat(n)=='sering')s+=100;else if(kat(n)=='wajar')s+=50;
+ s+=Math.min(60,(+n.hr||0));s+=Math.min(40,(+n.tg||0)/100000);
+ if(hm&&hm[n.id])s+=hm[n.id].tier=='janji'?200:hm[n.id].tier=='urgen'?120:40;
+ if(n.jj&&diff(parse(n.jj),today())<0)s+=150;return s};
+function sortDay(day){day.ids.sort((x,y)=>oi(byId(x))-oi(byId(y))||(byId(y).tg-byId(x).tg))}
+function gen(){const days=[];let d=today();while(days.length<6){if(d.getDay()!=0)days.push({d:iso(d)});d=addD(d,1)}
+ const Qn=Q(),hm={};h7data().forEach(x=>hm[x.n.id]=x);
+ let pool=S.data.filter(perlu).map(n=>{let pin=-1;
+  if(n.jj){const i=days.findIndex(x=>x.d>=n.jj);pin=i<0?5:i}
+  return{n,pin,s:score(n,hm)+(pin>=0?500:0)}});
+
 pool.sort((a,b)=>b.s-a.s);const left=Math.max(0,pool.length-Qn*6);pool=pool.slice(0,Qn*6);
 const out=days.map(d=>({d,ids:[]}));
 out.forEach((day,i)=>{pool.filter(x=>x.pin>=0&&x.pin<=i).sort((a,b)=>a.pin-b.pin||b.s-a.s).slice(0,Qn).forEach(x=>{day.ids.push(x.n.id);pool.splice(pool.indexOf(x),1)});
