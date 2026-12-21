@@ -1,10 +1,11 @@
 // Naikkan versi setiap kali ada perubahan pada daftar SHELL atau file CSS/HTML
-const V = 'kolektor-v12';
+const V = 'kolektor-v13';
 
 const SHELL = [
   './',
   'index.html',
   'app.js',
+  'supabase.js',
   'tema-kolektor.css', // Ditambahkan agar tema tidak hilang saat offline
   'manifest.json',
   'icon.svg',
