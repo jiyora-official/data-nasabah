@@ -109,7 +109,31 @@ input[type=checkbox]{padding:0;box-shadow:none}
 .sh{border-radius:24px 24px 0 0}
 .sh h3{font-size:18px;font-weight:800}
 #toast{background:var(--hd2);color:#fff}
-</style></head><body>
+
+/* UX login: background putih bersih, loading, popup */
+:root{--bg:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#ffffff;--cd:#ffffff;--tx:#0e1a38;--mu:#56637f;--br:#d8dfec;--ac:#0a2a68;--acf:#ffffff;--bl:#e7edf9}}
+body{background:#ffffff}
+#loading{position:fixed;inset:0;background:#ffffffee;display:none;place-items:center;z-index:200}
+#loading.on{display:grid}
+.spin{width:46px;height:46px;border:5px solid #d8dfec;border-top-color:#0a2a68;border-radius:50%;animation:putar .8s linear infinite;margin:0 auto 14px}
+@keyframes putar{to{transform:rotate(360deg)}}
+#loading .box{text-align:center;font-weight:700;color:#0e1a38}
+#popup{position:fixed;inset:0;background:#0e1a3866;display:none;place-items:center;z-index:210;padding:20px}
+#popup.on{display:grid}
+#popup .box{background:#fff;border-radius:18px;padding:22px;max-width:340px;width:100%;text-align:center;box-shadow:0 18px 50px #0e1a3833}
+#popup .ikon{font-size:40px;line-height:1;margin-bottom:10px}
+#popup h3{margin:0 0 8px;font-size:18px}
+#popup p{margin:0 0 16px;color:#56637f;font-size:14px}
+#popup button{width:100%;padding:12px;border-radius:12px}
+.authcard{max-width:420px;margin:24px auto;background:#fff;border:1px solid #e3e9f4;border-radius:20px;padding:22px;box-shadow:0 10px 34px rgba(14,26,56,.08)}
+.authcard label{display:block;font-weight:700;font-size:13px;margin:14px 0 6px}
+.authcard input{border-radius:12px;padding:12px;background:#fff}
+.authcard input:focus{outline:2px solid #0a2a68;outline-offset:1px}
+.authcard .row{margin-top:18px}
+.authcard .row button{flex:1;padding:13px;border-radius:12px;font-size:15px}
+button:disabled{opacity:.55;cursor:wait}
+</style></head><body><div id='loading'><div class='box'><div class='spin'></div><div id='loadingText'>Memuat…</div></div></div><div id='popup'><div class='box'><div class='ikon' id='popupIkon'>⚠️</div><h3 id='popupJudul'>Gagal</h3><p id='popupPesan'></p><button class='p' onclick='tutupPopup()'>Mengerti</button></div></div>
 <header><button onclick="logout()" style="float:right">Keluar</button><button id="ins" class="p" onclick="pasang()" style="display:none;float:right;margin-right:6px">Pasang</button><h1 style="display:flex;align-items:center;gap:8px"><img src="icon-192.png" alt="" width="32" height="32" style="border-radius:8px">Kolektor App</h1><small id="dt"></small></header>
 <main id="app"></main>
 <nav><button data-t="jdw" onclick="go('jdw')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg><span>Jadwal</span></button><button data-t="rute" onclick="go('rute')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg><span>Rute</span></button><button data-t="h7" onclick="go('h7')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg><span>H-7 Urgen</span></button><button data-t="nsb" onclick="go('nsb')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Nasabah</span></button></nav>
@@ -143,12 +167,18 @@ async function saveOrder(){const rows=S.order.map((k,i)=>{const p=k.split('|');r
 async function syncPlan(){const P=S.plan;await sb.from('jadwal').delete().eq('organisasi_id',ORG).eq('petugas_id',UID).in('tanggal',P.days.map(x=>x.d));
  const rows=[];P.days.forEach(x=>x.ids.forEach((id,i)=>rows.push({organisasi_id:ORG,nasabah_id:id,petugas_id:UID,tanggal:x.d,urutan:i})));
  if(rows.length){const{error}=await sb.from('jadwal').insert(rows);if(error)toast(error.message)}}
-function authView(m){$('nav').style.display='none';$('#app').innerHTML=`<div class='c' style='margin-top:20px'><div style='background:#fff;border-radius:12px;padding:8px;margin-bottom:10px;text-align:center'><img src='logo.png' alt='Kolektor App' style='width:min(200px,70%);height:auto'></div><h2 style='margin-top:0'>Masuk ke akun</h2><label>Email</label><input id='em' type='email' autocomplete='email'><label>Kata sandi (minimal 6 karakter)</label><input id='pw' type='password' autocomplete='current-password'><div class='row'><button class='p' onclick='login()'>Masuk</button><button onclick='daftar()'>Daftar</button></div><div style='margin-top:10px'><button onclick='lupa()' style='border:0;background:none;color:var(--ac);padding:4px 0'>Lupa kata sandi?</button></div><div class='ct' id='am'>${m||''}</div><div class='ct'>Kolektor baru: tekan Daftar. Data Anda bersifat pribadi dan tidak bisa dilihat pengguna lain.</div></div>`}
-async function login(){const{error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error)$('#am').textContent=error.message;else boot()}
-async function daftar(){const{data,error}=await sb.auth.signUp({email:$('#em').value.trim(),password:$('#pw').value});if(error)$('#am').textContent=error.message;else if(data.session)boot();else $('#am').textContent='Cek email Anda untuk konfirmasi, lalu masuk.'}
-async function lupa(){const e=$('#em').value.trim();if(!e){$('#am').textContent='Isi email dulu, lalu tekan Lupa kata sandi.';return}
+
+function loading(on,txt){const l=$('#loading');if(txt)$('#loadingText').textContent=txt;l.classList.toggle('on',!!on)}
+function popup(judul,pesan,ikon){$('#popupJudul').textContent=judul;$('#popupPesan').textContent=pesan;$('#popupIkon').textContent=ikon||'⚠️';$('#popup').classList.add('on')}
+function tutupPopup(){$('#popup').classList.remove('on')}
+function pesanError(e){const m=(e&&e.message)||'';if(/invalid login credentials/i.test(m))return 'Email atau kata sandi salah. Periksa lagi, atau tekan Lupa kata sandi.';if(/email not confirmed/i.test(m))return 'Email belum dikonfirmasi. Buka inbox email Anda dan klik link konfirmasi.';if(/already registered|already exists/i.test(m))return 'Email sudah terdaftar. Silakan masuk, atau tekan Lupa kata sandi.';if(/password.*(least|6|short)/i.test(m))return 'Kata sandi minimal 6 karakter.';if(/rate limit|too many/i.test(m))return 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';if(/fetch|network/i.test(m))return 'Tidak bisa terhubung. Periksa sinyal internet Anda.';return m||'Terjadi kesalahan. Coba lagi.'}
+function sibuk(on){document.querySelectorAll('.authcard button').forEach(b=>b.disabled=!!on)}
+function authView(m){$('nav').style.display='none';$('#app').innerHTML=`<div class='authcard'><div style='background:#fff;border-radius:12px;padding:8px;margin-bottom:10px;text-align:center'><img src='logo.png' alt='Kolektor App' style='width:min(200px,70%);height:auto'></div><h2 style='margin-top:0'>Masuk ke akun</h2><label>Email</label><input id='em' type='email' autocomplete='email'><label>Kata sandi (minimal 6 karakter)</label><input id='pw' type='password' autocomplete='current-password'><div class='row'><button class='p' onclick='login()'>Masuk</button><button onclick='daftar()'>Daftar</button></div><div style='margin-top:10px'><button onclick='lupa()' style='border:0;background:none;color:var(--ac);padding:4px 0'>Lupa kata sandi?</button></div><div class='ct' id='am'>${m||''}</div><div class='ct'>Kolektor baru: tekan Daftar. Data Anda bersifat pribadi dan tidak bisa dilihat pengguna lain.</div></div>`}
+async function login(){const em=$('#em').value.trim(),pw=$('#pw').value;if(!em||!pw)return popup('Belum lengkap','Isi email dan kata sandi dulu ya.');sibuk(1);loading(1,'Sedang masuk…');try{const{error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error){loading(0);popup('Gagal masuk',pesanError(error))}else{loading(1,'Berhasil, memuat data…');await boot();loading(0)}}catch(e){loading(0);popup('Gagal masuk',pesanError(e))}finally{sibuk(0)}}
+async function daftar(){const em=$('#em').value.trim(),pw=$('#pw').value;if(!em||!pw)return popup('Belum lengkap','Isi email dan kata sandi dulu ya.');if(pw.length<6)return popup('Kata sandi kurang panjang','Kata sandi minimal 6 karakter.');sibuk(1);loading(1,'Mendaftarkan akun…');try{const{data,error}=await sb.auth.signUp({email:em,password:pw});loading(0);if(error)popup('Gagal daftar',pesanError(error));else if(data.session){loading(1,'Berhasil, memuat data…');await boot();loading(0)}else popup('Cek email Anda','Link konfirmasi sudah dikirim ke email Anda. Klik linknya, lalu masuk.','✉️')}catch(e){loading(0);popup('Gagal daftar',pesanError(e))}finally{sibuk(0)}}
+async function lupa(){const e=$('#em').value.trim();if(!e){popup('Isi email dulu','Isi email Anda, lalu tekan Lupa kata sandi.');return}loading(1,'Mengirim link…')
  const{error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});
- $('#am').textContent=error?error.message:'Jika email terdaftar, link untuk mengatur ulang kata sandi sudah dikirim. Cek email Anda, termasuk folder spam.'}
+ loading(0);if(error)popup('Gagal mengirim',pesanError(error));else popup('Link terkirim','Jika email terdaftar, link atur ulang kata sandi sudah dikirim. Cek inbox dan folder spam.','✉️')}
 function offView(){$('nav').style.display='none';$('#app').innerHTML=`<div class='c' style='margin-top:20px;text-align:center'><h2 style='margin-top:0'>Tidak bisa terhubung</h2><div class='ct' style='font-style:normal'>Periksa sinyal internet Anda. Data diambil dari server, jadi aplikasi perlu internet untuk memuat dan menyimpan.</div><div class='row'><button class='p' onclick='boot()'>Coba lagi</button></div></div>`}
 function recView(){$('nav').style.display='none';$('#app').innerHTML=`<div class='c' style='margin-top:20px'><h2 style='margin-top:0'>Atur kata sandi baru</h2><label>Kata sandi baru (minimal 6 karakter)</label><input id='n1' type='password' autocomplete='new-password'><label>Ulangi kata sandi baru</label><input id='n2' type='password' autocomplete='new-password'><div class='row'><button class='p' onclick='simpanSandi()'>Simpan</button></div><div class='ct' id='am'></div></div>`}
 async function simpanSandi(){const a=$('#n1').value,b=$('#n2').value;
