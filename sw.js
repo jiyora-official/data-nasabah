@@ -1,5 +1,5 @@
 // Naikkan versi setiap kali ada perubahan pada daftar SHELL atau file CSS/HTML
-const V = 'kolektor-v9';
+const V = 'kolektor-v10';
 
 const SHELL = [
   './',
@@ -7,10 +7,7 @@ const SHELL = [
   'app.js',
   'tema-kolektor.css', // Ditambahkan agar tema tidak hilang saat offline
   'manifest.json',
-  'icon-192.png',
-  'icon-512.png',
-  'logo.png',
-  'favicon-32.png'
+  'icon.svg',
 ];
 
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
