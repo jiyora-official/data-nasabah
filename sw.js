@@ -1,9 +1,10 @@
 // Naikkan versi setiap kali ada perubahan pada daftar SHELL atau file CSS/HTML
-const V = 'kolektor-v8';
+const V = 'kolektor-v9';
 
 const SHELL = [
   './',
   'index.html',
+  'app.js',
   'tema-kolektor.css', // Ditambahkan agar tema tidak hilang saat offline
   'manifest.json',
   'icon-192.png',
