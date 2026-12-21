@@ -204,10 +204,10 @@ const score=(n,hm)=>{let s=0;if(kat(n)=='sering')s+=100;else if(kat(n)=='wajar')
  if(hm&&hm[n.id])s+=hm[n.id].tier=='janji'?200:hm[n.id].tier=='urgen'?120:40;
  if(n.jj&&diff(parse(n.jj),today())<0)s+=150;return s};
 function sortDay(day){day.ids.sort((x,y)=>oi(byId(x))-oi(byId(y))||(byId(y).tg-byId(x).tg))}
-function gen(){const days=[];let d=today();while(days.length<6){if(d.getDay()!=0)days.push({d:iso(d)});d=addD(d,1)}
+function gen(){const days=[];let d=today();while(days.length<6){if(d.getDay()!=0)days.push(iso(d));d=addD(d,1)}
  const Qn=Q(),hm={};h7data().forEach(x=>hm[x.n.id]=x);
  let pool=S.data.filter(perlu).map(n=>{let pin=-1;
-  if(n.jj){const i=days.findIndex(x=>x.d>=n.jj);pin=i<0?5:i}
+  if(n.jj){const i=days.findIndex(x=>x>=n.jj);pin=i<0?5:i}
   return{n,pin,s:score(n,hm)+(pin>=0?500:0)}});
 
 pool.sort((a,b)=>b.s-a.s);const left=Math.max(0,pool.length-Qn*6);pool=pool.slice(0,Qn*6);
