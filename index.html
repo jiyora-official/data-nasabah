@@ -376,7 +376,7 @@ function render(){sync();$('#app').innerHTML=({jdw:vJdw,rute:vRute,h7:vH7,nsb:vN
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));save()}
 $('#dt').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 let DIP=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e;$('#ins').style.display='inline-block'});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e;window._bip=e});
 addEventListener('appinstalled',()=>{DIP=null;$('#ins').style.display='none'});
 async function pasang(){if(!DIP)return;DIP.prompt();await DIP.userChoice;DIP=null;$('#ins').style.display='none'}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
