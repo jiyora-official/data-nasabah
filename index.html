@@ -130,7 +130,7 @@ const tc=s=>s.toLowerCase().replace(/\s+/g,' ').replace(/\b\w/g,c=>c.toUpperCase
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 let S={data:[],order:[],set:{hari:15,rp:1000000,iSering:7,iWajar:14,iLancar:30},sel:{}};
 let tab='jdw',flt='perlu',q='',vis=[],armed=false;
-const SB_URL='https://vtueujblcngyqdkyajox.supabase.co',SB_KEY='sb_publishable__YsToEgvgzoeTaoYtt83Uw_-kx85les';
+const SB_URL='https://ndamhnqzkuitggymifie.supabase.co',SB_KEY='sb_publishable_R574GuUODfdVE5zOcTZMbw_a1-WJE6D';
 let REC=/type=recovery/.test(location.hash),HERR=new URLSearchParams(location.hash.replace(/^#/,'')).get('error_description');
 const sb=supabase.createClient(SB_URL,SB_KEY);
 sb.auth.onAuthStateChange(ev=>{if(ev=='PASSWORD_RECOVERY'){REC=true;recView()}});
