@@ -152,7 +152,7 @@ button:disabled{opacity:.55;cursor:wait}
 #drawer .menu .ic{font-size:19px;width:26px;text-align:center}
 #drawer .menu hr{border:0;border-top:1px solid #e3e9f4;margin:8px 4px}
 #drawer .keluar{color:#b42318!important;font-weight:700}
-#modal .ov{z-index:160}#toast{z-index:230}
+#modal .ov{z-index:300}#toast{z-index:230}
 </style></head><body><div id='loading'><div class='box'><div class='spin'></div><div id='loadingText'>Memuat…</div></div></div><div id='popup'><div class='box'><div class='ikon' id='popupIkon'>⚠️</div><h3 id='popupJudul'>Gagal</h3><p id='popupPesan'></p><button class='p' onclick='tutupPopup()'>Mengerti</button></div></div>
 <header><button id='userBtn' onclick='bukaMenu()' aria-label='Menu pengguna'><svg viewBox='0 0 24 24'><circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 3.6-6 8-6s8 2 8 6'/></svg></button><h1 style="display:flex;align-items:center;gap:8px"><img src="icon-192.png" alt="" width="32" height="32" style="border-radius:8px">Kolektor App</h1><small id="dt"></small></header>
 <div id='drawerWrap' onclick='if(event.target===this)tutupMenu()'><aside id='drawer'>
@@ -310,7 +310,7 @@ function vNsb(){const f=(l,k)=>'<div><label>'+l+'</label><input type="number" in
 async function wipe(){if(!armed){armed=true;$('#wipe').textContent='Yakin? Tekan lagi untuk menghapus semua';setTimeout(()=>{armed=false;const b=$('#wipe');if(b)b.textContent='Hapus semua data saya'},4000);return}
  armed=false;await sb.from('nasabah').delete().eq('organisasi_id',ORG);S.data=[];S.order=[];S.sel={};render();toast('Semua data dihapus')}
 const fld=(l,i,v,t,x)=>'<div><label>'+l+'</label><input id="f_'+i+'" type="'+(t||'text')+'" value="'+esc(v)+'" '+(x||'')+'></div>';
-function edit(id){const n=S.data.find(x=>x.id==id)||{nm:'',kc:'',dk:'',hp:'',tg:0,hr:0,jt:'',jj:'',lv:'',ct:''};
+function edit(id){try{tutupMenu()}catch(e){}loading(0);const n=S.data.find(x=>x.id==id)||{nm:'',kc:'',dk:'',hp:'',tg:0,hr:0,jt:'',jj:'',lv:'',ct:''};
  const u=f=>[...new Set(S.data.map(x=>x[f]))].map(v=>'<option value="'+esc(v)+'">').join('');
  modal('<h3>'+(id?'Edit nasabah':'Nasabah baru')+'</h3>'+fld('Nama','nm',n.nm)+'<div class="g2">'+fld('Kecamatan','kc',n.kc,'text','list="dl_kc"')+fld('Dukuh','dk',n.dk,'text','list="dl_dk"')+'</div>'+
  '<datalist id="dl_kc">'+u('kc')+'</datalist><datalist id="dl_dk">'+u('dk')+'</datalist>'+fld('No. HP','hp',n.hp,'tel')+
