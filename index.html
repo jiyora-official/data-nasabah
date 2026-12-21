@@ -372,7 +372,7 @@ armed=false;gen();pd=-1;render();toast('Jadwal disusun ulang')}
 function copyDay(){const dy=S.plan.days[pd],d=parse(dy.d);let tx='Jadwal '+DAYF[d.getDay()]+', '+fd(d)+NL,last='',i=0;
 dy.ids.map(byId).filter(Boolean).forEach(n=>{const k=gk(n);if(k!=last){last=k;const p=k.split('|');tx+=NL+'📍 Kec. '+p[0]+' – Dukuh '+p[1]+NL}tx+=(++i)+'. '+n.nm+' – '+rp(n.tg)+(n.jj?' – janji '+fd(parse(n.jj)):'')+NL});
 modal(`<h3>Salin jadwal</h3><textarea id='rt' rows='12' readonly>${esc(tx)}</textarea><div class='row'><button onclick='cl()'>Tutup</button><button class='p' onclick='doCopy()'>Salin</button></div>`)}
-function render(){sync();$('#app').innerHTML=({jdw:vJdw,rute:vRute,h7:vH7,nsb:vNsb})[tab]();
+function render(){sync();if(!S.data||!S.data.length){$('#app').innerHTML=`<div class='authcard' style='text-align:center'><div style='font-size:44px'>👥</div><h2 style='margin:10px 0 6px'>Belum ada data nasabah</h2><p style='color:#56637f;margin:0 0 16px'>Tambahkan nasabah pertama Anda, atau impor daftar dari Excel, lalu jadwal kunjungan akan tersusun otomatis.</p><div class='row'><button class='p' onclick='edit()'>+ Tambah nasabah</button><button onclick='imp()'>Impor daftar</button></div></div>`;return}$('#app').innerHTML=({jdw:vJdw,rute:vRute,h7:vH7,nsb:vNsb})[tab]();
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));save()}
 $('#dt').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 let DIP=null;
