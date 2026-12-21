@@ -163,7 +163,6 @@ function ambilGps(){const el=$('#gpsStatus');if(!navigator.geolocation){el.textC
   {enableHighAccuracy:true,timeout:15000,maximumAge:0})}
 function pilihFoto(inp){const f=inp.files&&inp.files[0];if(!f)return;_foto=f;ambilGps();
  const img=$('#fotoPrev');img.src=URL.createObjectURL(f);img.style.display='block'}
- modal('<h3>Catat kunjungan</h3><small>'+esc(n.nm)+' · '+esc(n.dk)+'</small>'+fld('Tunggakan sekarang (Rp)','tg',n.tg,'text','inputmode="numeric"')+fld('Lama menunggak (hari)','hr',n.hr,'number')+fld('Janji bayar (kosongkan jika tidak ada)','jj',n.jj,'date')+fld('Catatan hasil kunjungan','ct',n.ct)+
 async function saveV(id){const n=S.data.find(x=>x.id==id),g=x=>$('#f_'+x).value.trim();
  if(!_foto)return popup('Foto wajib','Ambil foto di lokasi nasabah dulu. Tanpa foto, kunjungan tidak tercatat dan poin tidak masuk.');
  if(!_gps)return popup('Lokasi belum terkunci','Tunggu GPS terkunci atau aktifkan lokasi HP, lalu coba lagi.');
@@ -181,8 +180,6 @@ async function saveV(id){const n=S.data.find(x=>x.id==id),g=x=>$('#f_'+x).value.
  if(e1||e2)return popup('Gagal menyimpan',pesanError(e1||e2));
  S.poin=(S.poin||0)+100;S.kunjunganTotal=(S.kunjunganTotal||0)+1;
  cl();render();popup('Kunjungan tercatat','Foto + lokasi tersimpan. Poin +Rp100, saldo sekarang '+rp(S.poin)+'.','⭐')}
- const e1=(await sb.from('nasabah').update(toDb(n)).eq('id',id)).error,e2=(await sb.from('kunjungan').insert({organisasi_id:ORG,nasabah_id:id,tanggal:n.lv,tunggakan_setelah:n.tg,hari_tunggak_setelah:n.hr,janji_bayar:n.jj||null,catatan:n.ct||null})).error;
- if(e1||e2){toast((e1||e2).message);return}cl();render();toast('Kunjungan dicatat')}
 function imp(){modal(`<h3>Impor daftar nasabah</h3>
 <div class='row'><button class='p' onclick="document.getElementById('csvFile').click()">Pilih file CSV</button><button onclick='unduhTemplate()'>Unduh template</button></div>
 <input type='file' id='csvFile' accept='.csv,.txt,text/csv' style='display:none' onchange='bacaCsv(this)'>
