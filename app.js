@@ -50,20 +50,22 @@ async function simpanSandi(){const a=$('#n1').value,b=$('#n2').value;
  const{error}=await sb.auth.updateUser({password:a});if(error){$('#am').textContent=error.message;return}
  REC=false;history.replaceState(null,'',location.pathname);toast('Kata sandi diganti');boot()}
 async function logout(){await sb.auth.signOut();ORG='';S.data=[];S.plan=null;authView()}
-async function boot(){if(REC)return recView();const{data:{session}}=await sb.auth.getSession();if(!session){const m=HERR?esc('Link tidak valid atau sudah kedaluwarsa. Tekan Lupa kata sandi untuk meminta link baru.'):'';HERR=null;return authView(m)}UID=session.user.id;window.UEMAIL=session.user.email;
+let _bootCoba=0;async function bootUlang(){if(_bootCoba>=3){_bootCoba=0;return offView()}_bootCoba++;$('#app').innerHTML='<div class="em">Koneksi lambat, mencoba lagi ('+_bootCoba+'/3)…</div>';await new Promise(r=>setTimeout(r,1200*_bootCoba));return boot()}
+async function boot(){try{return await bootIsi()}catch(e){return bootUlang()}}
+async function bootIsi(){if(REC)return recView();const{data:{session}}=await sb.auth.getSession();if(!session){const m=HERR?esc('Link tidak valid atau sudah kedaluwarsa. Tekan Lupa kata sandi untuk meminta link baru.'):'';HERR=null;return authView(m)}UID=session.user.id;window.UEMAIL=session.user.email;
  const{data:a,error:ea}=await sb.from('anggota').select('organisasi_id,peran,organisasi(*)').eq('user_id',UID).limit(1);
- if(ea)return offView();
+ if(ea)return bootUlang();
  if(!a||!a.length){if(boot.t)return authView(esc('Gagal menyiapkan akun. Coba lagi.'));boot.t=1;const{error:e}=await sb.rpc('buat_organisasi',{p_nama:'Data Kolektor',p_nama_saya:null});if(e){boot.t=0;return authView(esc(e.message))}return boot()}
  boot.t=0;
  const o=a[0].organisasi;ORG=a[0].organisasi_id;ADMIN=true;
  S.set={hari:o.batas_hari_sering,rp:o.batas_rp_sering,iSering:o.interval_sering,iWajar:o.interval_wajar,iLancar:o.interval_lancar,kuota:o.kuota_harian};
  const[n,w,j]=await Promise.all([sb.from('nasabah').select('*').eq('aktif',true).limit(1000),sb.from('urutan_wilayah').select('*').order('urutan'),sb.from('jadwal').select('*').eq('petugas_id',UID).gte('tanggal',iso(addD(today(),-7))).order('tanggal').order('urutan')]);
- if(n.error||w.error||j.error)return offView();
+ if(n.error||w.error||j.error)return bootUlang();
  S.data=(n.data||[]).map(fromDb);S.order=(w.data||[]).map(r=>r.kecamatan+'|'+r.dukuh);S.plan=null;S.sel={};
  const rows=j.data||[];
  if(rows.length){let d=parse(rows[rows.length-1].tanggal);const ds=[];while(ds.length<6){if(d.getDay()!=0)ds.unshift(iso(d));d=addD(d,-1)}
   if(ds[5]>=iso(today()))S.plan={made:ds[0],left:0,days:ds.map(x=>({d:x,ids:rows.filter(r=>r.tanggal==x&&byId(r.nasabah_id)).map(r=>r.nasabah_id)}))}}
- $('nav').style.display='flex';render()}
+ _bootCoba=0;$('nav').style.display='flex';render()}
 function load(){let r=null;try{r=localStorage.getItem(K)}catch(e){}if(r){try{S=Object.assign(S,JSON.parse(r));return}catch(e){}}seed()}
 function seed(){const t=today(),d=n=>iso(addD(t,n)),j=n=>((t.getDate()+n+27)%28)+1;
  const a=(nm,kc,dk,tg,hr,jt,jj,lv)=>({id:uid(),nm,kc,dk,hp:'',tg,hr,jt,jj:jj||'',lv:lv||'',ct:''});
