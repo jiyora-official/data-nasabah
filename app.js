@@ -164,7 +164,6 @@ function ambilGps(){const el=$('#gpsStatus');if(!navigator.geolocation){el.textC
 function pilihFoto(inp){const f=inp.files&&inp.files[0];if(!f)return;_foto=f;ambilGps();
  const img=$('#fotoPrev');img.src=URL.createObjectURL(f);img.style.display='block'}
  modal('<h3>Catat kunjungan</h3><small>'+esc(n.nm)+' · '+esc(n.dk)+'</small>'+fld('Tunggakan sekarang (Rp)','tg',n.tg,'text','inputmode="numeric"')+fld('Lama menunggak (hari)','hr',n.hr,'number')+fld('Janji bayar (kosongkan jika tidak ada)','jj',n.jj,'date')+fld('Catatan hasil kunjungan','ct',n.ct)+
- '<div class="row"><button onclick="cl()">Batal</button><button class="p" onclick="saveV(\''+id+'\')">Simpan</button></div>')}
 async function saveV(id){const n=S.data.find(x=>x.id==id),g=x=>$('#f_'+x).value.trim();
  if(!_foto)return popup('Foto wajib','Ambil foto di lokasi nasabah dulu. Tanpa foto, kunjungan tidak tercatat dan poin tidak masuk.');
  if(!_gps)return popup('Lokasi belum terkunci','Tunggu GPS terkunci atau aktifkan lokasi HP, lalu coba lagi.');
