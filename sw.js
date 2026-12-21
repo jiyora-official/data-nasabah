@@ -1,5 +1,5 @@
 // Naikkan versi setiap kali ada perubahan pada daftar SHELL atau file CSS/HTML
-const V = 'kolektor-v3';
+const V = 'kolektor-v4';
 
 const SHELL = [
   './',
