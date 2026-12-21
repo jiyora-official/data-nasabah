@@ -61,7 +61,7 @@ async function bootIsi(){if(REC)return recView();const{data:{session}}=await sb.
  S.set={hari:o.batas_hari_sering,rp:o.batas_rp_sering,iSering:o.interval_sering,iWajar:o.interval_wajar,iLancar:o.interval_lancar,kuota:o.kuota_harian};
  const[n,w,j]=await Promise.all([sb.from('nasabah').select('*').eq('aktif',true).limit(1000),sb.from('urutan_wilayah').select('*').order('urutan'),sb.from('jadwal').select('*').eq('petugas_id',UID).gte('tanggal',iso(addD(today(),-7))).order('tanggal').order('urutan')]);
  if(n.error||w.error||j.error)return bootUlang();
- S.data=(n.data||[]).map(fromDb);S.order=(w.data||[]).map(r=>r.kecamatan+'|'+r.dukuh);S.plan=null;S.sel={};
+ S.data=(n.data||[]).map(fromDb);try{const{data:kp}=await sb.from('kunjungan').select('poin');S.poin=(kp||[]).reduce((s,k)=>s+(k.poin||100),0);S.kunjunganTotal=(kp||[]).length}catch(e){S.poin=0;S.kunjunganTotal=0}S.order=(w.data||[]).map(r=>r.kecamatan+'|'+r.dukuh);S.plan=null;S.sel={};
  const rows=j.data||[];
  if(rows.length){let d=parse(rows[rows.length-1].tanggal);const ds=[];while(ds.length<6){if(d.getDay()!=0)ds.unshift(iso(d));d=addD(d,-1)}
   if(ds[5]>=iso(today()))S.plan={made:ds[0],left:0,days:ds.map(x=>({d:x,ids:rows.filter(r=>r.tanggal==x&&byId(r.nasabah_id)).map(r=>r.nasabah_id)}))}}
@@ -93,7 +93,7 @@ function vRute(){const c={sering:0,wajar:0,lancar:0},t={sering:0,wajar:0,lancar:
  S.data.forEach(n=>{const k=kat(n);c[k]++;t[k]+=+n.tg||0});
  const list=S.data.filter(n=>flt=='semua'||(flt=='perlu'?perlu(n):kat(n)==flt));
  vis=S.order.filter(k=>list.some(n=>gk(n)==k));
- let h='<div class="stats">'+['sering','wajar','lancar'].map(k=>'<div class="st '+k+'"><b>'+c[k]+'</b><span>'+LBL[k]+'</span><small>'+rp(t[k])+'</small></div>').join('')+'</div>';
+ let h=`<div style='background:linear-gradient(135deg,#0a2a68,#1769e8);color:#fff;border-radius:18px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center'><div><small style='color:#ffffffb3'>Saldo poin keaktifan</small><div style='font-size:26px;font-weight:800'>${rp(S.poin||0)}</div><small style='color:#ffffffb3'>${S.kunjunganTotal||0} kunjungan × Rp100</small></div><div style='font-size:34px'>⭐</div></div>`+'<div class="stats">'+['sering','wajar','lancar'].map(k=>'<div class="st '+k+'"><b>'+c[k]+'</b><span>'+LBL[k]+'</span><small>'+rp(t[k])+'</small></div>').join('')+'</div>';
  h+='<div class="ban">Sering: tunggak ≥ '+S.set.hari+' hari atau ≥ '+rp(S.set.rp)+', dikunjungi tiap '+S.set.iSering+' hari. Wajar tiap '+S.set.iWajar+' hari. Lancar tiap '+S.set.iLancar+' hari.</div>';
  h+='<div class="chips">'+[['perlu','Perlu dikunjungi'],['sering','Sering'],['wajar','Wajar'],['lancar','Lancar'],['semua','Semua']].map(f=>'<button class="'+(flt==f[0]?'on':'')+'" onclick="flt=\''+f[0]+'\';render()">'+f[1]+'</button>').join('')+'</div>';
  let i=0;vis.forEach((k,gi)=>{const p=k.split('|'),its=list.filter(n=>gk(n)==k).sort((a,b)=>b.tg-a.tg);
@@ -153,12 +153,35 @@ async function saveN(id){const g=x=>$('#f_'+x).value.trim();
  cl();render();toast('Tersimpan')}
 async function delN(id){const b=$('#del');if(b.dataset.a!='1'){b.dataset.a='1';b.textContent='Yakin? Tekan lagi';return}
  const{error}=await sb.from('nasabah').delete().eq('id',id);if(error){toast(error.message);return}S.data=S.data.filter(x=>x.id!=id);cl();render();toast('Nasabah dihapus')}
-function visit(id){const n=S.data.find(x=>x.id==id);
+let _gps=null,_foto=null;
+function visit(id){const n=S.data.find(x=>x.id==id);_gps=null;_foto=null;
+ ambilGps()}
+function ambilGps(){const el=$('#gpsStatus');if(!navigator.geolocation){el.textContent='HP ini tidak mendukung GPS.';return}
+ navigator.geolocation.getCurrentPosition(p=>{_gps={lat:p.coords.latitude,lng:p.coords.longitude,akurasi:p.coords.accuracy};
+  const e=$('#gpsStatus');if(e)e.innerHTML='Lokasi terkunci: '+_gps.lat.toFixed(6)+', '+_gps.lng.toFixed(6)+' (akurasi ±'+Math.round(_gps.akurasi)+' m) <a href="https://www.google.com/maps?q='+_gps.lat+','+_gps.lng+'" target="_blank" rel="noopener">lihat peta</a>'},
+  err=>{const e=$('#gpsStatus');if(e)e.textContent='Lokasi gagal diambil. Aktifkan GPS dan izinkan akses lokasi, lalu buka lagi form ini.'},
+  {enableHighAccuracy:true,timeout:15000,maximumAge:0})}
+function pilihFoto(inp){const f=inp.files&&inp.files[0];if(!f)return;_foto=f;ambilGps();
+ const img=$('#fotoPrev');img.src=URL.createObjectURL(f);img.style.display='block'}
  modal('<h3>Catat kunjungan</h3><small>'+esc(n.nm)+' · '+esc(n.dk)+'</small>'+fld('Tunggakan sekarang (Rp)','tg',n.tg,'text','inputmode="numeric"')+fld('Lama menunggak (hari)','hr',n.hr,'number')+fld('Janji bayar (kosongkan jika tidak ada)','jj',n.jj,'date')+fld('Catatan hasil kunjungan','ct',n.ct)+
  '<div class="row"><button onclick="cl()">Batal</button><button class="p" onclick="saveV(\''+id+'\')">Simpan</button></div>')}
 async function saveV(id){const n=S.data.find(x=>x.id==id),g=x=>$('#f_'+x).value.trim();
+ if(!_foto)return popup('Foto wajib','Ambil foto di lokasi nasabah dulu. Tanpa foto, kunjungan tidak tercatat dan poin tidak masuk.');
+ if(!_gps)return popup('Lokasi belum terkunci','Tunggu GPS terkunci atau aktifkan lokasi HP, lalu coba lagi.');
+ if(_gps.akurasi>200)return popup('GPS kurang akurat','Akurasi lokasi ±'+Math.round(_gps.akurasi)+' m. Pindah ke tempat terbuka sebentar lalu ambil foto lagi.');
  n.tg=+g('tg').replace(/\D/g,'')||0;n.hr=+g('hr')||0;n.jj=g('jj');n.ct=g('ct');n.lv=iso(today());
  if(n.tg<=0){n.hr=0;n.jj=''}
+ loading(1,'Mengunggah foto & menyimpan…');
+ const ext=(_foto.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+ const path=ORG+'/'+UID+'/'+n.lv+'/'+id+'-'+Date.now()+'.'+ext;
+ const up=await sb.storage.from('kunjungan').upload(path,_foto,{contentType:_foto.type||'image/jpeg'});
+ if(up.error){loading(0);return popup('Foto gagal diunggah',pesanError(up.error))}
+ const e1=(await sb.from('nasabah').update(toDb(n)).eq('id',id)).error;
+ const e2=(await sb.from('kunjungan').insert({organisasi_id:ORG,nasabah_id:id,tanggal:n.lv,tunggakan_setelah:n.tg,hari_tunggak_setelah:n.hr,janji_bayar:n.jj||null,catatan:n.ct||null,poin:100,lat:_gps.lat,lng:_gps.lng,akurasi:_gps.akurasi,foto_path:path})).error;
+ loading(0);
+ if(e1||e2)return popup('Gagal menyimpan',pesanError(e1||e2));
+ S.poin=(S.poin||0)+100;S.kunjunganTotal=(S.kunjunganTotal||0)+1;
+ cl();render();popup('Kunjungan tercatat','Foto + lokasi tersimpan. Poin +Rp100, saldo sekarang '+rp(S.poin)+'.','⭐')}
  const e1=(await sb.from('nasabah').update(toDb(n)).eq('id',id)).error,e2=(await sb.from('kunjungan').insert({organisasi_id:ORG,nasabah_id:id,tanggal:n.lv,tunggakan_setelah:n.tg,hari_tunggak_setelah:n.hr,janji_bayar:n.jj||null,catatan:n.ct||null})).error;
  if(e1||e2){toast((e1||e2).message);return}cl();render();toast('Kunjungan dicatat')}
 function imp(){modal(`<h3>Impor daftar nasabah</h3>
@@ -276,11 +299,11 @@ async function eksporPdfHariIni(){loading(1,'Menyiapkan PDF…');
  loading(0);if(error)return popup('Gagal ekspor',pesanError(error));
  const rows=data||[];const tgl=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const isi=rows.map((k,i)=>{const n=S.data.find(x=>x.id===k.nasabah_id)||{};
-  return `<tr><td>${i+1}</td><td><b>${esc(n.nm||'-')}</b><br><small>${esc(n.kc||'')} · ${esc(n.dk||'')}</small></td><td>${rp(k.tunggakan_setelah||0)}</td><td>${k.hari_tunggak_setelah||0} hari</td><td>${k.janji_bayar?fd(parse(k.janji_bayar)):'-'}</td><td>${esc(k.catatan||'-')}</td></tr>`}).join('');
+  return `<tr><td>${i+1}</td><td><b>${esc(n.nm||'-')}</b><br><small>${esc(n.kc||'')} · ${esc(n.dk||'')}</small></td><td>${rp(k.tunggakan_setelah||0)}</td><td>${k.hari_tunggak_setelah||0} hari</td><td>${k.janji_bayar?fd(parse(k.janji_bayar)):'-'}</td><td>${esc(k.catatan||'-')}</td><td>${k.lat?`<a href='https://www.google.com/maps?q=${k.lat},${k.lng}'>${(+k.lat).toFixed(5)}, ${(+k.lng).toFixed(5)}</a><br><small>±${Math.round(k.akurasi||0)} m · ${k.foto_path?'ada foto':'tanpa foto'}</small>`:'-'}</td><td>${rp(k.poin||100)}</td></tr>`}).join('');
  const html=`<!doctype html><html lang='id'><head><meta charset='utf-8'><title>Kunjungan ${td}</title>
  <style>body{font-family:system-ui,sans-serif;color:#0e1a38;padding:24px}h1{font-size:20px;margin:0}small{color:#56637f}table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px}th,td{border:1px solid #d8dfec;padding:8px;text-align:left;vertical-align:top}th{background:#0a2a68;color:#fff}tr:nth-child(even)td{background:#f4f7fd}@media print{button{display:none}}</style></head>
  <body><h1>Laporan Kunjungan Hari Ini</h1><small>Kolektor App · ${tgl} · ${rows.length} kunjungan${window.UEMAIL?' · '+esc(window.UEMAIL):''}</small>
- ${rows.length?`<table><tr><th>No</th><th>Nasabah</th><th>Tunggakan</th><th>Menunggak</th><th>Janji bayar</th><th>Catatan</th></tr>${isi}</table>`:'<p>Belum ada kunjungan tercatat hari ini.</p>'}
+ ${rows.length?`<table><tr><th>No</th><th>Nasabah</th><th>Tunggakan</th><th>Menunggak</th><th>Janji bayar</th><th>Catatan</th><th>Lokasi GPS</th><th>Poin</th></tr>${isi}</table>`:'<p>Belum ada kunjungan tercatat hari ini.</p>'}
  <p><button onclick='window.print()' style='padding:12px 20px;border-radius:12px;background:#0a2a68;color:#fff;border:0;font-weight:700'>Simpan / Cetak PDF</button></p>
  <script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script></body></html>`;
  const w=window.open('','_blank');if(!w)return popup('Popup terblokir','Izinkan popup di browser untuk membuka PDF.');
