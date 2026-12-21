@@ -1,5 +1,5 @@
 // Naikkan versi setiap kali ada perubahan pada daftar SHELL atau file CSS/HTML
-const V = 'kolektor-v11';
+const V = 'kolektor-v12';
 
 const SHELL = [
   './',
@@ -73,7 +73,7 @@ self.addEventListener('fetch', e => {
           }
           return res;
         })
-        .catch(() => caches.match(r).then(cached => cached || caches.match('index.html')))
+        .catch(() => caches.match(r).then(cached => cached || (r.mode==='navigate' ? caches.match('index.html') : Response.error())))
     );
     return;
   }
