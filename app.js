@@ -214,3 +214,4 @@ reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw
 if(reg.waiting&&navigator.serviceWorker.controller)reg.waiting.postMessage({type:'SKIP_WAITING'});
 }catch(e){}})}
 $('#app').innerHTML='<div class="em">Memuat…</div>';boot();
+window.__appReady=true;
